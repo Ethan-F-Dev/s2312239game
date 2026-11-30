@@ -9026,26 +9026,20 @@ function buildUrls(paths) {
     const urls = [];
     for (const repo of DATABASE_REPOS) {
         for (const path of paths) {
-            urls.push(`https://cdn.jsdelivr.net/gh/${repo}@${DATABASE_BRANCH}/${path}`);
-            urls.push(`https://raw.githubusercontent.com/${repo}/${DATABASE_BRANCH}/${path}`);
+            urls.push('https://cdn.jsdelivr.net/gh/' + repo + '@' + DATABASE_BRANCH + '/' + path);
+            urls.push('https://raw.githubusercontent.com/' + repo + '/' + DATABASE_BRANCH + '/' + path);
         }
     }
     return urls;
 }
 
-// Canonical asset paths for character index N (0-based):
-//   Photos/Character{N}_ avatarIcon.jpg      (the space → %20)
-//   Descriptions/Character{N}_description.txt
-//
-// Add more filename variants here if new characters use a different
-// extension (.png/.webp) or a different suffix — they'll be tried in order.
 function charAssetUrls(index) {
     return {
         avatarUrls: buildUrls([
-            `Photos/Character${index}_%20avatarIcon.jpg`
+            'Photos/Character' + index + '_%20avatarIcon.jpg'
         ]),
         descriptionUrls: buildUrls([
-            `Descriptions/Character${index}_description.txt`
+            'Descriptions/Character' + index + '_description.txt'
         ])
     };
 }
@@ -9148,23 +9142,23 @@ function openCharacterDetail(idx) {
 
     if (c.descriptionUrls && c.descriptionUrls.length) {
         fetchDescription(c.descriptionUrls)
-            .then(txt => {
+            .then(function(txt) {
                 const el = document.getElementById('detail-desc');
                 if (!el || el.dataset.idx !== String(idx)) return;
                 if (txt) {
                     el.textContent = txt;
                 } else {
                     const firstUrl = c.descriptionUrls[0] || '#';
-                    el.innerHTML =
-                        `無法自動載入描述。<a href="${firstUrl}" target="_blank" rel="noopener">點此開啟原始檔案</a>`;
+                    el.innerHTML = '無法自動載入描述。<a href="' + firstUrl +
+                        '" target="_blank" rel="noopener">點此開啟原始檔案</a>';
                 }
             })
-            .catch(() => {
+            .catch(function() {
                 const el = document.getElementById('detail-desc');
                 if (!el || el.dataset.idx !== String(idx)) return;
                 const firstUrl = (c.descriptionUrls && c.descriptionUrls[0]) || '#';
-                el.innerHTML =
-                    `無法自動載入描述。<a href="${firstUrl}" target="_blank" rel="noopener">點此開啟原始檔案</a>`;
+                el.innerHTML = '無法自動載入描述。<a href="' + firstUrl +
+                    '" target="_blank" rel="noopener">點此開啟原始檔案</a>';
             });
     }
 }
