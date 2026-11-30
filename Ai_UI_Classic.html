@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Content-Security-Policy" content="media-src * data: blob:;">
+    <title>巔峰對決 - 新真傷更新 </title>
+    <script type="module">
+      import RAPIER from 'https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/+esm';
+      await RAPIER.init();
+      window.RAPIER = RAPIER;
+      window.dispatchEvent(new Event('rapier-ready'));
+    </script>
+    <style>
+        :root { --p1-ui: #3498db; --p2-ui: #e74c3c; --font-main: 'Noto Sans TC', sans-serif; }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; user-select: none; 
+            -webkit-user-select: none; touch-action: none; font-family: var(--font-main); }
+        canvas { display: block; }
+
+        /* ============================================================
+           HOME PAGE
+           ============================================================ */
+        #home-page {
+            position: absolute; inset: 0; z-index: 15000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            gap: 26px; pointer-events: auto;
+            background: radial-gradient(circle at 50% 22%, #1c1c30 0%, #0a0a12 62%, #000 100%);
+        }
+        .home-title {
+            font-size: 42px; font-weight: 900; letter-spacing: 10px; color: #fff;
+            text-shadow: 0 0 10px #6c5ce7, 0 0 30px #4834d4, 0 0 60px #4834d4;
+        }
+        .home-subtitle { font-size: 12px; letter-spacing: 8px; color: #7a7a95; margin-top: -18px; margin-bottom: 8px; }
+        .home-buttons { display: flex; flex-direction: column; gap: 22px; }
+
+        /* Parallelogram buttons */
+        .para-btn {
+            position: relative;
+            width: 360px; height: 82px;
+            transform: skewX(-18deg);
+            background: linear-gradient(135deg, #23233a 0%, #14141d 100%);
+            border: 2px solid #4a4a68;
+            color: #eaeaea;
+            font-family: var(--font-main);
+            font-size: 21px; font-weight: 800; letter-spacing: 4px;
+            cursor: pointer; outline: none; overflow: hidden;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.6), inset 0 0 20px rgba(108,92,231,0.08);
+            transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .para-btn > span { display: inline-block; transform: skewX(18deg); }
+        .para-btn::before {
+            content: ''; position: absolute; top: 0; left: -120%; width: 60%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+            transition: left 0.5s ease;
+        }
+        .para-btn:hover { border-color: #8c7ae6; color: #fff;
+            box-shadow: 0 12px 30px rgba(108,92,231,0.45), inset 0 0 24px rgba(108,92,231,0.25); }
+        .para-btn:hover::before { left: 130%; }
+        .para-btn:active { transform: skewX(-18deg) scale(0.97); }
+
+        /* ============================================================
+           GENERIC SUB PAGES
+           ============================================================ */
+        .page {
+            position: absolute; inset: 0; z-index: 16000;
+            display: none; flex-direction: column;
+            background: radial-gradient(circle at 50% 0%, #1a1a2b 0%, #08080d 70%);
+            color: #eee; pointer-events: auto; overflow: hidden;
+        }
+        .page-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 18px; border-bottom: 1px solid #2a2a3d; flex: 0 0 auto;
+        }
+        .page-title { font-size: 20px; font-weight: 900; letter-spacing: 4px; color: #ffd700;
+            text-shadow: 0 0 12px rgba(255,215,0,0.4); }
+        .back-btn {
+            padding: 9px 18px; border-radius: 8px; border: 2px solid #555; background: #1e1e2b; color: #ddd;
+            font-family: var(--font-main); font-weight: 700; letter-spacing: 1px; cursor: pointer;
+            font-size: 14px; transition: all 0.2s ease;
+        }
+        .back-btn:hover { background: #2c2c40; border-color: #8c7ae6; color: #fff; }
+        .back-btn:active { transform: scale(0.96); }
+        .page-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px; }
+
+        /* Star tournament placeholder */
+        .building { display: flex; flex-direction: column; align-items: center; justify-content: center;
+            height: 100%; gap: 14px; }
+        .building h2 { font-size: 36px; letter-spacing: 10px; color: #8c7ae6;
+            text-shadow: 0 0 20px #4834d4; margin: 0; }
+        .building p { color: #666; letter-spacing: 4px; margin: 0; }
+
+        /* Achievement hall */
+        .ach-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 12px;
+            border: 2px solid #333; border-radius: 12px; background: rgba(255,255,255,0.03); }
+        .ach-icon { width: 48px; height: 48px; flex: 0 0 auto; display: flex; align-items: center;
+            justify-content: center; font-size: 22px; border-radius: 10px;
+            background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.35); }
+        .ach-info { flex: 1 1 auto; min-width: 0; }
+        .ach-name { font-weight: 900; font-size: 16px; letter-spacing: 1px; }
+        .ach-req { font-size: 12px; color: #999; margin-top: 3px; }
+        .ach-bar { height: 7px; background: #1c1c28; border-radius: 4px; margin-top: 8px; overflow: hidden; }
+        .ach-bar > i { display: block; height: 100%; width: 0%;
+            background: linear-gradient(90deg, #ffd700, #ff9500); }
+        .ach-status { flex: 0 0 auto; text-align: center; font-size: 12px; font-weight: 800;
+            letter-spacing: 1px; padding: 6px 10px; border-radius: 8px; border: 1px solid #444; color: #888; }
+        .ach-status.done { color: #2ecc71; border-color: #2ecc71; }
+        .ach-status span { display: block; font-size: 11px; font-weight: 600; color: #777; margin-top: 2px; }
+
+        /* Characters grid */
+        .char-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px; }
+        .char-card { border: 3px solid #444; border-radius: 10px; background: #15151f; padding: 8px;
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+            cursor: pointer; transition: all 0.2s cubic-bezier(0.25,0.8,0.25,1); }
+        .char-card:hover { border-color: #8c7ae6; transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.6); }
+        .char-card:active { transform: scale(0.97); }
+        .char-card .avatar { width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; background: #0c0c14;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 30px; color: #555; overflow: hidden; border: 1px solid #2a2a3d; }
+        .char-card .avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .char-card .cname { font-size: 13px; font-weight: 900; letter-spacing: 1px; text-align: center; }
+        .char-card .cstat { font-size: 10px; color: #888; letter-spacing: 0.5px; }
+
+        /* Character detail subpage */
+        .detail-wrap { display: flex; flex-direction: column; gap: 16px; align-items: center;
+            max-width: 720px; margin: 0 auto; }
+        .detail-avatar { width: 200px; height: 200px; border-radius: 14px; border: 3px solid #ffd700;
+            overflow: hidden; display: flex; align-items: center; justify-content: center;
+            font-size: 80px; color: #444; background: #0c0c14; box-shadow: 0 0 30px rgba(255,215,0,0.25); }
+        .detail-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .detail-name { font-size: 24px; font-weight: 900; letter-spacing: 3px; color: #ffd700; }
+        .stat-table { width: 100%; border-collapse: collapse; }
+        .stat-table td { padding: 8px 10px; border-bottom: 1px solid #26263a; font-size: 14px; }
+        .stat-table td:first-child { color: #9a9ab0; width: 42%; }
+        .stat-table td:last-child { font-weight: 800; color: #ffd700; text-align: right; }
+        .detail-desc { width: 100%; white-space: pre-wrap; line-height: 1.7; font-size: 14px;
+            color: #cfcfe0; background: rgba(255,255,255,0.03); border: 1px solid #26263a;
+            border-radius: 10px; padding: 14px; box-sizing: border-box; }
+        .detail-desc a { color: #8c7ae6; }
+
+        /* ============================================================
+           ORIGINAL UI (unchanged)
+           ============================================================ */
+        #ui-layer { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
+        .achievement-overlay {position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; pointer-events: none; z-index: 100; overflow: hidden; }
+        .achievement-banner {width: 100%; height: 60px; margin-top: 10px; --banner-color: 255, 215, 0; --text-color: #ffffff; 
+            background: linear-gradient(90deg, rgba(var(--banner-color), 0) 0%, rgba(var(--banner-color), 0.1) 15%,  rgba(var(--banner-color), 0.5) 50%,  
+            rgba(var(--banner-color), 0.1) 85%,  rgba(var(--banner-color), 0) 100%);
+            border-top: 3px solid rgba(var(--banner-color), 0.6);   
+            border-bottom: 3px solid rgba(var(--banner-color), 0.6); 
+            box-shadow: 0 0 25px rgba(var(--banner-color), 0.4), inset 0 0 15px rgba(var(--banner-color), 0.3); backdrop-filter: blur(6px);
+            display: flex;align-items: center;
+            justify-content: center; color: var(--text-color); font-family: 'Impact', 'Noto Sans TC', sans-serif; font-size: 24px; font-weight: 900;
+            letter-spacing: 3px; text-transform: uppercase; text-shadow: 0 0 5px rgba(255, 255, 255, 0.8), 0 0 12px rgba(var(--banner-color), 1), 
+            2px 2px 4px rgba(0, 0, 0, 0.9); clip-path: inset(0 100% 0 0); opacity: 0; transition: clip-path 0.6s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.3s ease;}
+        .achievement-banner.p2 {transform: rotate(180deg);}
+        .achievement-banner.show {opacity: 1; clip-path: inset(0 0% 0 0);}
+        #menu { position: absolute; inset: 0; background: radial-gradient(circle, #222, #000); display: none; flex-direction: column; z-index: 9999; pointer-events: auto; }
+        #btn-menu-home { position: absolute; top: 14px; left: 14px; z-index: 10001; }
+        .split-half { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; justify-items: center; align-content: center; padding: 20px; position: relative; }
+        .p2-menu { transform: rotate(180deg); border-bottom: 2px solid #444; }
+        .char-btn { width: 100%; height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(255,255,255,0.1); border: 2px solid #555; color: #eee; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; user-select: none; transition: 0.1s; position: relative; }
+        .char-btn:active { transform: scale(0.95); }
+        .char-btn.selected { border-color: gold; background: rgba(255,215,0,0.25); box-shadow: 0 0 15px gold; }
+        .next-page-btn { position: absolute; bottom: 10px; right: 10px; width: 40px; height: 40px; background: #444; border: 2px solid #777; color: white; border-radius: 50%; font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; pointer-events: auto; z-index: 10000; }
+        .next-page-btn:active { background: #666; }
+        .prev-page-btn { position: absolute; bottom: 10px; left: 10px; width: 40px; height: 40px; background: #444; border: 2px solid #777; color: white; border-radius: 50%; font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; pointer-events: auto; z-index: 10000; }
+        .prev-page-btn:active { background: #666; }
+        #start-btn { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 90px; height: 90px; border-radius: 50%; background: #e74c3c; border: 5px solid #fff; color: white; font-weight: bold; font-size: 22px; cursor: pointer; z-index: 10000; }
+        .controls-container { position: absolute; width: 320px; height: 320px; pointer-events: none; }
+        #p1-controls { bottom: 20px; right: 20px; }
+        #p2-controls { bottom: 20px; right: 20px; } 
+        .game-btn { position: absolute; border-radius: 50%; background: rgba(0,0,0,0.7); border: 3px solid rgba(255,255,255,0.4); color: white; display: flex; align-items: center; justify-content: center; pointer-events: auto; touch-action: manipulation; transition: 0.1s; cursor: pointer; }
+        .game-btn:active { transform: scale(0.9); }
+        .game-btn.special-active { border-color: #ff0000; box-shadow: 0 0 15px #ff0000; }
+        .game-btn.disabled { border-color: #555; background: rgba(50,50,50,0.8); }
+        .game-btn.disabled .cd-text { color: #888; display: none; }
+        .game-btn.disabled::after { content: '❌'; font-size: 30px; position: absolute; }
+        .cd-text { font-weight: bold; font-size: 20px; color: #ffeb3b; }
+        .btn-atk { width: 120px; height: 120px; bottom: 0; right: 0; background: rgba(180,20,20,0.4); }
+        .btn-s1 { width: 85px; height: 85px; bottom: 15px; right: 135px; }
+        .btn-s2 { width: 85px; height: 85px; bottom: 110px; right: 110px; }
+        .btn-s3 { width: 95px; height: 95px; bottom: 150px; right: 15px; border-color: gold; }
+        .btn-rec { width: 65px; height: 65px; bottom: 15px; right: 240px; border-color: #2ecc71; }
+        .btn-ex { width: 55px; height: 55px; bottom: 250px; right: 15px; border: 3px solid #8e44ad; box-shadow: 0 0 12px rgba(142,68,173,0.7); }
+        .joystick { position: absolute; width: 140px; height: 140px; background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.2); border-radius: 50%; pointer-events: auto; bottom: 50px; left: 50px; }
+        .stick { position: absolute; width: 60px; height: 60px; background: rgba(255,255,255,0.3); border-radius: 50%; left: 40px; top: 40px; }
+        .p2-ui { position: absolute; inset: 0; pointer-events: none; transform: rotate(180deg); }
+        #game-over { position: absolute; inset: 0; background: rgba(0,0,0,0.85); display: none; flex-direction: column; justify-content: center; align-items: center; color: white; z-index: 10001; pointer-events: auto; }
+        .btn-container {display: flex;gap: 12px;justify-content: center;align-items: center;flex-wrap: wrap;font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;}
+        .btn {padding: 12px 24px;font-size: 16px;font-weight: 600;border-radius: 10px;border: none;cursor: pointer;transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);outline: none;user-select: none;}
+        .btn-secondary {background-color: #f3f4f6;color: #374151;border: 1px solid #e5e7eb;}
+        .btn-secondary:hover {background-color: #e5e7eb;color: #111827;transform: translateY(-2px);}
+        .btn-secondary:active {transform: translateY(0);}
+        .btn-primary {background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);color: #ffffff;box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);}
+        .btn-primary:hover {background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);box-shadow: 0 6px 16px rgba(79, 70, 229, 0.45);transform: translateY(-2px);}
+        .btn-primary:active {transform: translateY(0);box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);}
+    </style>
+</head>
+<body>
+
+<!-- ======================= HOME PAGE ======================= -->
+<div id="home-page">
+    <div class="home-title">巔峰對決</div>
+    <div class="home-subtitle">PEAK SHOWDOWN</div>
+    <div class="home-buttons">
+        <button class="para-btn" id="btn-home-1v1"><span>1V1 模式</span></button>
+        <button class="para-btn" id="btn-home-star"><span>星際錦標賽</span></button>
+        <button class="para-btn" id="btn-home-ach"><span>成就殿堂</span></button>
+        <button class="para-btn" id="btn-home-chars"><span>角色</span></button>
+    </div>
+</div>
+
+<!-- ==================== CHARACTER SELECT ==================== -->
+<div id="menu">
+    <div class="split-half p2-menu" id="p2-char-container"></div>
+    <button id="start-btn">VS</button>
+    <div class="split-half p1-menu" id="p1-char-container"></div>
+    <button class="back-btn" id="btn-menu-home">◀ 返回主頁</button>
+</div>
+
+<!-- ==================== STAR TOURNAMENT ==================== -->
+<div class="page" id="page-star">
+    <div class="page-header">
+        <div class="page-title">星際錦標賽</div>
+        <button class="back-btn" id="btn-star-home">◀ 返回主頁</button>
+    </div>
+    <div class="page-body">
+        <div class="building">
+            <h2>BUILDING…</h2>
+            <p>施工中，敬請期待</p>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== ACHIEVEMENT HALL ==================== -->
+<div class="page" id="page-ach">
+    <div class="page-header">
+        <div class="page-title">成就殿堂</div>
+        <button class="back-btn" id="btn-ach-home">◀ 返回主頁</button>
+    </div>
+    <div class="page-body" id="ach-list"></div>
+</div>
+
+<!-- ==================== CHARACTERS ==================== -->
+<div class="page" id="page-chars">
+    <div class="page-header">
+        <div class="page-title">角色圖鑑</div>
+        <button class="back-btn" id="btn-chars-home">◀ 返回主頁</button>
+    </div>
+    <div class="page-body">
+        <div class="char-grid" id="char-grid"></div>
+    </div>
+</div>
+
+<!-- ================ CHARACTER DETAIL SUBPAGE ================ -->
+<div class="page" id="page-char-detail">
+    <div class="page-header">
+        <div class="page-title" id="detail-title">角色詳情</div>
+        <button class="back-btn" id="btn-detail-back">◀ 返回角色</button>
+    </div>
+    <div class="page-body">
+        <div class="detail-wrap" id="detail-content"></div>
+    </div>
+</div>
+
+<!-- ======================= IN-GAME UI ======================= -->
+<div id="ui-layer">
+    <div class="joystick" id="p1-joy"><div class="stick" id="p1-stick"></div></div>
+    <div class="controls-container" id="p1-controls">
+        <div class="game-btn btn-rec" id="p1-btn-recover"><span class="cd-text">復</span></div>
+        <div class="game-btn btn-s1" id="p1-btn-s1"><span class="cd-text">1</span></div>
+        <div class="game-btn btn-s2" id="p1-btn-s2"><span class="cd-text">2</span></div>
+        <div class="game-btn btn-s3" id="p1-btn-s3"><span class="cd-text">終</span></div>
+        <div class="game-btn btn-ex" id="p1-btn-ex"><span class="cd-text">嘲</span></div>
+        <div class="game-btn btn-atk" id="p1-btn-atk"><span class="cd-text">攻</span></div>
+    </div>
+    <div class="p2-ui">
+        <div class="joystick" id="p2-joy"><div class="stick" id="p2-stick"></div></div>
+        <div class="controls-container" id="p2-controls">
+            <div class="game-btn btn-rec" id="p2-btn-recover"><span class="cd-text">復</span></div>
+            <div class="game-btn btn-s1" id="p2-btn-s1"><span class="cd-text">1</span></div>
+            <div class="game-btn btn-s2" id="p2-btn-s2"><span class="cd-text">2</span></div>
+            <div class="game-btn btn-s3" id="p2-btn-s3"><span class="cd-text">終</span></div>
+            <div class="game-btn btn-ex" id="p2-btn-ex"><span class="cd-text">嘲</span></div>
+            <div class="game-btn btn-atk" id="p2-btn-atk"><span class="cd-text">攻</span></div>
+        </div>
+    </div>
+</div>
+
+<div id="game-over">
+    <h2 id="winner-text"></h2>
+    <div class="btn-container">
+        <button id="restart-btn" class="btn btn-secondary">返回主頁</button>
+        <button id="rechooseChar-btn" class="btn btn-secondary">重新選擇角色</button>
+        <button id="playAgain-btn" class="btn btn-primary">再來一局</button>
+    </div>
+</div>
+
+<canvas id="gameCanvas"></canvas>
+
+<script>
+    /* ============================================================
+       ⚠️ 為了讓 patch 更易套用，以下只列出【需要新增 / 取代】的 JS 片段。
+          請依照註解把它們貼到原本 <script> 內的對應位置。
+       ============================================================ */
+
+    /* ---------- [1] 取代原本的 Globals 區塊 ---------- */
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // --- Globals ---
+    let playAgain = false;
+    let width, height, gameRunning = false;
+    let p1CharIdx = 0, p2CharIdx = 0;
+    let p1Page = 0, p2Page = 0;
+    const PAGE_SIZE = 6;
+    let timeScale = 1.0, shakeAmount = 0;
+    let p1, p2, particles = [], floatTexts = [], projectiles = [];
+    let gameOver = false, deathFocus = null;
+    const p1Touch = { joyX:0, joyY:0 }, p2Touch = { joyX:0, joyY:0 };
+    let gameIntervals = [], gameTimeouts = [];
+
+    /* ---------- [2] CHAR_DATA 保持不變，直接沿用 ---------- */
+    // const CHAR_DATA = Object.freeze([ ... 原封不動 ... ]);
+
+    /* ---------- [3] 取代 renderMenu() 與 selectChar() ---------- */
+    function renderMenu(pid) {
+        const container = document.getElementById(pid === 1 ? 'p1-char-container' : 'p2-char-container');
+        const pIdx = pid === 1 ? p1Page : p2Page;
+        const sel  = pid === 1 ? p1CharIdx : p2CharIdx;
+        container.innerHTML = '';
+        const start = pIdx * PAGE_SIZE, end = Math.min(start + PAGE_SIZE, CHAR_DATA.length);
+        for (let i = start; i < end; i++) {
+            const btn = document.createElement('div');
+            btn.className = 'char-btn' + (i === sel ? ' selected' : '');
+            btn.innerHTML = CHAR_DATA[i].name;
+            btn.onclick = () => selectChar(pid === 1 ? 0 : 1, i);
+            container.appendChild(btn);
+        }
+        const pb = document.createElement('div');
+        pb.className = 'prev-page-btn';
+        pb.innerHTML = '◀';
+        pb.onclick = (e) => {
+            e.stopPropagation();
+            if (pid === 1) { p1Page = p1Page - 1 >= 0 ? p1Page - 1 : Math.floor((CHAR_DATA.length - 1) / PAGE_SIZE); renderMenu(1); }
+            else            { p2Page = p2Page - 1 >= 0 ? p2Page - 1 : Math.floor((CHAR_DATA.length - 1) / PAGE_SIZE); renderMenu(2); }
+        };
+        container.appendChild(pb);
+
+        const nb = document.createElement('div');
+        nb.className = 'next-page-btn';
+        nb.innerHTML = '▶';
+        nb.onclick = (e) => {
+            e.stopPropagation();
+            if (pid === 1) { p1Page = (p1Page + 1) * PAGE_SIZE < CHAR_DATA.length ? p1Page + 1 : 0; renderMenu(1); }
+            else            { p2Page = (p2Page + 1) * PAGE_SIZE < CHAR_DATA.length ? p2Page + 1 : 0; renderMenu(2); }
+        };
+        container.appendChild(nb);
+    }
+
+    function selectChar(pIdx, charIdx) {
+        if (pIdx === 0) p1CharIdx = charIdx; else p2CharIdx = charIdx;
+        renderMenu(pIdx === 0 ? 1 : 2);
+    }
+
+    /* ---------- [4] 取代 checkMatchEnd() ---------- */
+    function checkMatchEnd() {
+        if ((p1.hp <= 0 || p2.hp <= 0) && !gameOver) {
+            playSkillSound(9998, 's1');
+            gameOver = true;
+            setGameTimeout(() => {
+                gameRunning = false;
+                document.getElementById('winner-text').innerText = (p1.hp > 0 ? "玩家 1" : "玩家 2") + "獲勝！";
+                showOnly('game-over');
+            }, 2000);
+        }
+    }
+
+    /* ---------- [5] 取代 startGame() 與 backToMenu() ---------- */
+    function startGame() {
+        clearGameTimers();
+        resize();
+        showOnly(null);   // 隱藏所有頁面，露出 canvas
+
+        p1 = new Player(1, p1CharIdx, width / 2, height - 200);
+        p2 = new Player(2, p2CharIdx, width / 2, 200);
+        p1.target = p2; p2.target = p1;
+
+        gameRunning = true; gameOver = false;
+        timeScale = 1.0; shakeAmount = 0; deathFocus = null;
+        projectiles = []; particles = []; floatTexts = [];
+
+        requestAnimationFrame(gameLoop);
+    }
+
+    function backToMenu() {
+        gameRunning = false; playAgain = false;
+        clearGameTimers();
+        renderMenu(1); renderMenu(2);
+        showOnly('home-page');
+    }
+
+    /* ---------- [6] gameLoop() / draw() / Particle / Projectile / FloatText / Player 全部保持不變 ---------- */
+
+    /* ============================================================
+       [7] 新增：主頁 / 子頁面導覽 + 成就殿堂 + 角色圖鑑
+           請貼在 <script> 的【最尾端】（所有原有程式碼之後）
+       ============================================================ */
+
+    // ---------- 頁面切換 ----------
+    const PAGE_IDS = ['home-page', 'menu', 'page-star', 'page-ach', 'page-chars', 'page-char-detail', 'game-over'];
+    function showOnly(id) {
+        PAGE_IDS.forEach(pid => {
+            const el = document.getElementById(pid);
+            if (!el) return;
+            el.style.display = (pid === id) ? 'flex' : 'none';
+        });
+    }
+
+    // ---------- 成就字典 ----------
+    const ACHIEVEMENTS = [
+        { icon: '🥇', title: '初戰告捷',   requirement: '贏得 1 場對戰',                             target: 1,      progress: 0, achieved: false },
+        { icon: '🔥', title: '連戰連勝',   requirement: '贏得 10 場對戰',                            target: 10,     progress: 0, achieved: false },
+        { icon: '👑', title: '巔峰王者',   requirement: '贏得 100 場對戰',                           target: 100,    progress: 0, achieved: false },
+        { icon: '☄️', title: '天外來星',   requirement: '使用「火星」以滿能量大招擊殺對手',           target: 1,      progress: 0, achieved: false },
+        { icon: '🗡️', title: '百人斬',     requirement: '累計造成 100000 點傷害',                    target: 100000, progress: 0, achieved: false },
+        { icon: '🛡️', title: '銅牆鐵壁',   requirement: '單場戰鬥中承受 5000 點傷害並存活',          target: 5000,   progress: 0, achieved: false },
+        { icon: '💨', title: '疾風迅雷',   requirement: '使用「急鳴」在 10 秒內擊敗對手',             target: 1,      progress: 0, achieved: false },
+        { icon: '🎭', title: '千面幻影',   requirement: '使用「模仿者」成功變身 20 次',               target: 20,     progress: 0, achieved: false },
+        { icon: '⭐', title: '七星連珠',   requirement: '使用「七星蓮堂」同時在場上留下 5 個印記',     target: 5,      progress: 0, achieved: false },
+        { icon: '🌊', title: '深海霸主',   requirement: '使用「深海」在海浪中擊敗對手',               target: 1,      progress: 0, achieved: false },
+        { icon: '🎵', title: '音樂大師',   requirement: '使用「韵淇」累積 100 個音符',                target: 100,    progress: 0, achieved: false },
+        { icon: '🈵', title: '不死磐石',   requirement: '使用「磐石」觸發不死效果並反殺',             target: 1,      progress: 0, achieved: false }
+    ];
+
+    function renderAchievements() {
+        const list = document.getElementById('ach-list');
+        if (!list) return;
+        list.innerHTML = '';
+        ACHIEVEMENTS.forEach(a => {
+            const pct = Math.min(100, (a.progress / a.target) * 100);
+            const row = document.createElement('div');
+            row.className = 'ach-row';
+            row.innerHTML = `
+                <div class="ach-icon">${a.icon}</div>
+                <div class="ach-info">
+                    <div class="ach-name">${a.title}</div>
+                    <div class="ach-req">${a.requirement}</div>
+                    <div class="ach-bar"><i style="width:${pct}%"></i></div>
+                </div>
+                <div class="ach-status ${a.achieved ? 'done' : ''}">
+                    ${a.achieved ? '已達成' : '未達成'}
+                    <span>${a.progress} / ${a.target}</span>
+                </div>`;
+            list.appendChild(row);
+        });
+    }
+
+    // ---------- 角色字典（數值 + 頭像 + 描述）----------
+    const RAW_BASE = 'https://raw.githubusercontent.com/Ethan-F-Dev/s2312239Database/main/';
+
+    const CHARACTER_DEX = {};
+    CHAR_DATA.forEach((c, i) => {
+        CHARACTER_DEX[i] = {
+            name: c.name,
+            stats: {
+                hp: c.hp, atk: c.atk, speed: c.speed,
+                s1Cd: c.s1Cd, s2Cd: c.s2Cd, s3Cd: c.s3Cd, atkInt: c.atkInt
+            },
+            avatar: null,       // 尚未提供 → ❓
+            description: null   // 尚未提供 → ❓
+        };
+    });
+
+    // 目前只有 Character 0 有頭像與描述
+    // GitHub blob 連結 → raw 直連（可直接被 <img> / fetch 使用）
+    Object.assign(CHARACTER_DEX[0], {
+        avatar:      RAW_BASE + 'Photos/Character0_%20avatarIcon.jpg',
+        description: RAW_BASE + 'Descriptions/Character0_description.txt'
+    });
+
+    function renderCharacters() {
+        const grid = document.getElementById('char-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        Object.keys(CHARACTER_DEX).forEach(key => {
+            const idx = Number(key);
+            const c = CHARACTER_DEX[idx];
+            const card = document.createElement('div');
+            card.className = 'char-card';
+            const avatarHTML = c.avatar
+                ? `<img src="${c.avatar}" alt="${c.name}" onerror="this.parentNode.textContent='❓'">`
+                : '❓';
+            card.innerHTML = `
+                <div class="avatar">${avatarHTML}</div>
+                <div class="cname">${c.name}</div>
+                <div class="cstat">HP ${c.stats.hp} · ATK ${c.stats.atk}</div>`;
+            card.onclick = () => openCharacterDetail(idx);
+            grid.appendChild(card);
+        });
+    }
+
+    function openCharacterDetail(idx) {
+        const c = CHARACTER_DEX[idx];
+        if (!c) return;
+
+        document.getElementById('detail-title').innerText = c.name;
+        const wrap = document.getElementById('detail-content');
+
+        const avatarHTML = c.avatar
+            ? `<img src="${c.avatar}" alt="${c.name}" onerror="this.parentNode.textContent='❓'">`
+            : '❓';
+
+        wrap.innerHTML = `
+            <div class="detail-avatar">${avatarHTML}</div>
+            <div class="detail-name">${c.name}</div>
+            <table class="stat-table">
+                <tr><td>生命值 HP</td><td>${c.stats.hp}</td></tr>
+                <tr><td>攻擊力 ATK</td><td>${c.stats.atk}</td></tr>
+                <tr><td>移動速度 SPEED</td><td>${c.stats.speed}</td></tr>
+                <tr><td>技能一冷卻 S1 CD</td><td>${(c.stats.s1Cd / 1000).toFixed(1)} s</td></tr>
+                <tr><td>技能二冷卻 S2 CD</td><td>${(c.stats.s2Cd / 1000).toFixed(1)} s</td></tr>
+                <tr><td>終極技能冷卻 S3 CD</td><td>${(c.stats.s3Cd / 1000).toFixed(1)} s</td></tr>
+                <tr><td>普攻間隔 ATK INTERVAL</td><td>${(c.stats.atkInt / 1000).toFixed(2)} s</td></tr>
+            </table>
+            <div class="detail-desc" id="detail-desc">${c.description ? '載入角色描述中…' : '❓ 尚未提供角色描述。'}</div>`;
+
+        showOnly('page-char-detail');
+
+        if (c.description) {
+            fetch(c.description)
+                .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+                .then(txt => {
+                    const el = document.getElementById('detail-desc');
+                    if (el) el.textContent = txt;
+                })
+                .catch(() => {
+                    const el = document.getElementById('detail-desc');
+                    if (el) el.innerHTML = `無法自動載入描述。<a href="${c.description}" target="_blank" rel="noopener">點此開啟原始檔案</a>`;
+                });
+        }
+    }
+
+    // ---------- 綁定所有導覽按鈕 ----------
+    function initUI() {
+        const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
+
+        on('btn-home-1v1',  () => { renderMenu(1); renderMenu(2); showOnly('menu'); });
+        on('btn-home-star', () => showOnly('page-star'));
+        on('btn-home-ach',  () => { renderAchievements(); showOnly('page-ach'); });
+        on('btn-home-chars',() => { renderCharacters(); showOnly('page-chars'); });
+
+        on('btn-menu-home',   () => { gameRunning = false; showOnly('home-page'); });
+        on('btn-star-home',   () => showOnly('home-page'));
+        on('btn-ach-home',    () => showOnly('home-page'));
+        on('btn-chars-home',  () => showOnly('home-page'));
+        on('btn-detail-back', () => showOnly('page-chars'));
+
+        // 遊戲結束畫面三顆按鈕
+        on('restart-btn', () => { gameRunning = false; playAgain = false; clearGameTimers(); showOnly('home-page'); });
+        on('rechooseChar-btn', () => { gameRunning = false; playAgain = false; clearGameTimers(); renderMenu(1); renderMenu(2); showOnly('menu'); });
+        on('playAgain-btn', () => { if (p1 && p2) startGame(); });
+
+        // 初始畫面
+        renderMenu(1); renderMenu(2);
+        showOnly('home-page');
+    }
+
+    // 確保在所有原有初始化完成後才執行（避免被舊的 display 設定覆蓋）
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => setTimeout(initUI, 0));
+    } else {
+        setTimeout(initUI, 0);
+    }
+</script>
+</body>
+</html>
