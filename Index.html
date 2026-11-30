@@ -8560,13 +8560,13 @@ if (p.charIdx === 31) {
                     let cr = p.calculateCrit(dmg); 
                     p.target.takeDamage(cr.damage, 4, cr.isCrit); 
                     p.heal(cr.damage * 0.15); p.addCombo(); 
-                    shakeAmount = 60; for(let i=0; i<30; i++) particles.push(new Particle(p.target.x, p.target.y, "cyan", "normal", "🩵", 1.0, 1.2)); 
+                    shakeAmount = 60; for(let i=0; i<30; i++); particles.push(new Particle(p.target.x, p.target.y, "cyan", "normal", "🩵", 1.0, 1.2)); 
                      
                 } else {
                     p.heal(500); 
                     p.missBuffTimer = 5000; 
                     floatTexts.push(new FloatText(p.x, p.y - 100, "MISS BONUS!", "cyan", 30)); 
-                    }
+                }
             }, 1200);
         } else if(p.charIdx === 0) {
           if(dist(p, p.target) > 250) {
