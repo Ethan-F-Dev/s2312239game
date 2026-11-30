@@ -854,9 +854,7 @@ function selectChar(pIdx, charIdx) {
                 ctx.fillStyle="rgba(128,0,128,0.2)"; ctx.fill(); 
                 ctx.strokeStyle="purple"; ctx.lineWidth=2; ctx.stroke();
                 ctx.restore();
-                
-// Call example:
-drawImage("https://cdn.jsdelivr.net/gh/s2312239-sketch/s2312239Database@main/photos/plato.webp", p.x, p.y, 5, 5);
+
             }
 	
 	// 🔴 新增雨昊的煙霧繪製
@@ -9010,33 +9008,42 @@ function renderAchievements() {
 }
 
 /* ---------- Character dex ---------- */
+/* ---------- Character dex ---------- */
+
+// GitHub DB repo candidates (the DB may live under either owner)
 const DATABASE_REPOS = [
     's2312239-sketch/s2312239Database',
     'Ethan-F-Dev/s2312239Database'
 ];
 const DATABASE_BRANCH = 'main';
 
-function buildUrls(pathVariants) {
+// Build CDN + raw URLs for every (repo, path) combination.
+// Both jsDelivr and raw.githubusercontent are tried so a failure
+// on one still has a fallback on the other.
+function buildUrls(paths) {
     const urls = [];
     for (const repo of DATABASE_REPOS) {
-        for (const path of pathVariants) {
-            urls.push(`https://cdn.jsdelivr.net/gh/${repo}@${DATABASE_BRANCH}/${path}`);
-            urls.push(`https://raw.githubusercontent.com/${repo}/${DATABASE_BRANCH}/${path}`);
+        for (const path of paths) {
+            urls.push('https://cdn.jsdelivr.net/gh/' + repo + '@' + DATABASE_BRANCH + '/' + path);
+            urls.push('https://raw.githubusercontent.com/' + repo + '/' + DATABASE_BRANCH + '/' + path);
         }
     }
     return urls;
 }
 
-const CHAR0_AVATAR_URLS = buildUrls([
-    'Photos/Character0_%20avatarIcon.jpg',
-    'photos/Character0_%20avatarIcon.jpg',
-    'Photos/Character0_avatarIcon.jpg'
-]);
-const CHAR0_DESC_URLS = buildUrls([
-    'Descriptions/Character0_description.txt',
-    'descriptions/Character0_description.txt'
-]);
+function charAssetUrls(index) {
+    return {
+        avatarUrls: buildUrls([
+            'Photos/Character' + index + '_%20avatarIcon.jpg'
+        ]),
+        descriptionUrls: buildUrls([
+            'Descriptions/Character' + index + '_description.txt'
+        ])
+    };
+}
 
+// Build the dex. Every character gets its URL list. Files that don't
+// exist yet simply 404 and fall back to ❓ via attachFallbackImage().
 const CHARACTER_DEX = {};
 CHAR_DATA.forEach((c, i) => {
     CHARACTER_DEX[i] = {
@@ -9045,13 +9052,8 @@ CHAR_DATA.forEach((c, i) => {
             hp: c.hp, atk: c.atk, speed: c.speed,
             s1Cd: c.s1Cd, s2Cd: c.s2Cd, s3Cd: c.s3Cd, atkInt: c.atkInt
         },
-        avatarUrls: [],
-        descriptionUrls: []
+        ...charAssetUrls(i)
     };
-});
-Object.assign(CHARACTER_DEX[0], {
-    avatarUrls: CHAR0_AVATAR_URLS,
-    descriptionUrls: CHAR0_DESC_URLS
 });
 
 function attachFallbackImage(containerEl, urls, altText) {
@@ -9059,6 +9061,8 @@ function attachFallbackImage(containerEl, urls, altText) {
     if (!urls || urls.length === 0) { containerEl.textContent = '❓'; return; }
     const img = document.createElement('img');
     img.alt = altText || '';
+    img.loading = 'lazy';        // off-screen cards don't fire 404s
+    img.decoding = 'async';
     let i = 0;
     img.onerror = () => {
         i++;
@@ -9070,14 +9074,23 @@ function attachFallbackImage(containerEl, urls, altText) {
 }
 
 async function fetchDescription(urls) {
-    for (const url of urls) {
-        try {
-            const r = await fetch(url, { cache: 'no-cache' });
-            if (r.ok) {
-                const t = await r.text();
-                if (t && t.trim().length > 0) return t;
+    // Never rejects. Always resolves to: description text, or null.
+    try {
+        if (!urls || typeof urls[Symbol.iterator] !== 'function') return null;
+        if (typeof fetch !== 'function') return null;
+        for (const url of urls) {
+            try {
+                const r = await fetch(url, { cache: 'no-cache' });
+                if (r && r.ok) {
+                    const t = await r.text();
+                    if (t && t.trim().length > 0) return t;
+                }
+            } catch (e) {
+                // swallow per-URL failures and try the next one
             }
-        } catch (e) { /* try next */ }
+        }
+    } catch (outer) {
+        // swallow anything unexpected (non-iterable urls, etc.)
     }
     return null;
 }
@@ -9125,14 +9138,26 @@ function openCharacterDetail(idx) {
     attachFallbackImage(document.getElementById('detail-avatar'), c.avatarUrls, c.name);
     showOnly('page-char-detail');
 
-    if (c.descriptionUrls.length) {
-        fetchDescription(c.descriptionUrls).then(txt => {
-            const el = document.getElementById('detail-desc');
-            if (!el || el.dataset.idx !== String(idx)) return;
-            if (txt) el.textContent = txt;
-            else el.innerHTML =
-                `無法自動載入描述。<a href="${c.descriptionUrls[0]}" target="_blank" rel="noopener">點此開啟原始檔案</a>`;
-        });
+    if (c.descriptionUrls && c.descriptionUrls.length) {
+        fetchDescription(c.descriptionUrls)
+            .then(function(txt) {
+                const el = document.getElementById('detail-desc');
+                if (!el || el.dataset.idx !== String(idx)) return;
+                if (txt) {
+                    el.textContent = txt;
+                } else {
+                    const firstUrl = c.descriptionUrls[0] || '#';
+                    el.innerHTML = '無法自動載入描述。<a href="' + firstUrl +
+                        '" target="_blank" rel="noopener">點此開啟原始檔案</a>';
+                }
+            })
+            .catch(function() {
+                const el = document.getElementById('detail-desc');
+                if (!el || el.dataset.idx !== String(idx)) return;
+                const firstUrl = (c.descriptionUrls && c.descriptionUrls[0]) || '#';
+                el.innerHTML = '無法自動載入描述。<a href="' + firstUrl +
+                    '" target="_blank" rel="noopener">點此開啟原始檔案</a>';
+            });
     }
 }
 
