@@ -25,22 +25,45 @@
         .home-title { font-size:42px; font-weight:900; letter-spacing:10px; color:#fff;
             text-shadow: 0 0 10px #6c5ce7, 0 0 30px #4834d4, 0 0 60px #4834d4; }
         .home-subtitle { font-size:12px; letter-spacing:8px; color:#7a7a95; margin-top:-18px; margin-bottom:8px; }
-        .home-buttons { display:flex; flex-direction:column; gap:22px; }
-        .para-btn { position:relative; width:360px; height:82px; transform:skewX(-18deg);
+
+        /* ==== 2x2 parallelogram grid ==== */
+        .home-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 26px 40px;
+            width: min(820px, 92vw);
+            margin-top: 8px;
+        }
+        .para-btn {
+            position: relative;
+            width: 100%;
+            height: 82px;
+            transform: skewX(-18deg);
             background: linear-gradient(135deg, #23233a 0%, #14141d 100%);
-            border:2px solid #4a4a68; color:#eaeaea;
-            font-family: var(--font-main); font-size:21px; font-weight:800; letter-spacing:4px;
-            cursor:pointer; outline:none; overflow:hidden;
+            border: 2px solid #4a4a68;
+            color: #eaeaea;
+            font-family: var(--font-main);
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            cursor: pointer; outline: none; overflow: hidden;
             box-shadow: 0 8px 22px rgba(0,0,0,0.6), inset 0 0 20px rgba(108,92,231,0.08);
-            transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1); }
-        .para-btn > span { display:inline-block; transform:skewX(18deg); }
-        .para-btn::before { content:''; position:absolute; top:0; left:-120%; width:60%; height:100%;
+            transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .para-btn > span { display: inline-block; transform: skewX(18deg); }
+        .para-btn::before {
+            content: ''; position: absolute; top: 0; left: -120%; width: 60%; height: 100%;
             background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
-            transition: left 0.5s ease; }
-        .para-btn:hover { border-color:#8c7ae6; color:#fff;
+            transition: left 0.5s ease;
+        }
+        .para-btn:hover { border-color: #8c7ae6; color: #fff;
             box-shadow: 0 12px 30px rgba(108,92,231,0.45), inset 0 0 24px rgba(108,92,231,0.25); }
-        .para-btn:hover::before { left:130%; }
+        .para-btn:hover::before { left: 130%; }
         .para-btn:active { transform: skewX(-18deg) scale(0.97); }
+        @media (max-width: 520px) {
+            .home-buttons { gap: 16px 22px; }
+            .para-btn { height: 68px; font-size: 14px; letter-spacing: 2px; }
+        }
 
         /* ============ GENERIC SUB PAGES ============ */
         .page { position:absolute; inset:0; z-index:16000;
@@ -442,9 +465,6 @@ function selectChar(pIdx, charIdx) {
 //   • bindButtons()
 //   • updateButtonCD()
 //   • showAchievement()
-//   • checkMatchEnd()      ← updated version below is the one to use
-//   • startGame()          ← updated version below is the one to use
-//   • backToMenu()         ← updated version below is the one to use
 //   • gameLoop()
 //   • draw()
 //   • class Particle
@@ -454,9 +474,7 @@ function selectChar(pIdx, charIdx) {
 //   • castAtk / castS1 / castS2 / castS3 / castRecover / castEx / playSkillSound
 //   • any other helper the Player class references
 //
-// ⚠️  Only the ones marked with “← updated version below” are provided by
-//     this file. All the rest should be copied from your original file
-//     verbatim — they do not need any changes.
+// Only checkMatchEnd / startGame / backToMenu are provided below.
 // ==================================================================
 
 
@@ -561,10 +579,41 @@ function renderAchievements() {
     });
 }
 
-// ---------- Character dex ----------
-// Convert GitHub blob URL → raw URL (works with <img src> and fetch)
-const RAW_BASE = 'https://raw.githubusercontent.com/s2312239-sketch/s2312239game/main/';
+/* ---------- Character dex ---------- */
+// Try a small set of candidate URLs and use whichever loads first.
+//   • jsDelivr CDN (recommended, has CORS + cache + global edge)
+//   • raw.githubusercontent fallback
+//   • both repo owners (in case the DB is hosted under either account)
+//   • both "Photos"/"photos" and "Descriptions"/"descriptions" folder casings
+const DATABASE_REPOS = [
+    's2312239-sketch/s2312239Database',
+    'Ethan-F-Dev/s2312239Database'
+];
+const DATABASE_BRANCH = 'main';
 
+function buildUrls(pathVariants) {
+    const urls = [];
+    for (const repo of DATABASE_REPOS) {
+        for (const path of pathVariants) {
+            urls.push(`https://cdn.jsdelivr.net/gh/${repo}@${DATABASE_BRANCH}/${path}`);
+            urls.push(`https://raw.githubusercontent.com/${repo}/${DATABASE_BRANCH}/${path}`);
+        }
+    }
+    return urls;
+}
+
+// Candidate URLs for Character 0
+const CHAR0_AVATAR_URLS = buildUrls([
+    'Photos/Character0_%20avatarIcon.jpg',
+    'photos/Character0_%20avatarIcon.jpg',
+    'Photos/Character0_avatarIcon.jpg'
+]);
+const CHAR0_DESC_URLS = buildUrls([
+    'Descriptions/Character0_description.txt',
+    'descriptions/Character0_description.txt'
+]);
+
+// Build the dex from CHAR_DATA (all characters), then override char 0
 const CHARACTER_DEX = {};
 CHAR_DATA.forEach((c, i) => {
     CHARACTER_DEX[i] = {
@@ -573,19 +622,45 @@ CHAR_DATA.forEach((c, i) => {
             hp: c.hp, atk: c.atk, speed: c.speed,
             s1Cd: c.s1Cd, s2Cd: c.s2Cd, s3Cd: c.s3Cd, atkInt: c.atkInt
         },
-        avatar: null,       // not provided yet → ❓
-        description: null   // not provided yet → ❓
+        avatarUrls: [],       // empty → ❓
+        descriptionUrls: []   // empty → ❓
     };
 });
-
-// Currently only Character 0 has avatar + description
-// GitHub blob URL → raw URL (auto-converted):
-//   https://github.com/USER/REPO/blob/BRANCH/PATH
-//   → https://raw.githubusercontent.com/USER/REPO/BRANCH/PATH
 Object.assign(CHARACTER_DEX[0], {
-    avatar:      RAW_BASE + 'Photos/Character0_%20avatarIcon.jpg',
-    description: RAW_BASE + 'Descriptions/Character0_description.txt'
+    avatarUrls: CHAR0_AVATAR_URLS,
+    descriptionUrls: CHAR0_DESC_URLS
 });
+
+// Attach an <img> that walks through the URL list until one succeeds,
+// and falls back to ❓ if every candidate fails.
+function attachFallbackImage(containerEl, urls, altText) {
+    containerEl.innerHTML = '';
+    if (!urls || urls.length === 0) { containerEl.textContent = '❓'; return; }
+    const img = document.createElement('img');
+    img.alt = altText || '';
+    let i = 0;
+    img.onerror = () => {
+        i++;
+        if (i < urls.length) img.src = urls[i];
+        else containerEl.textContent = '❓';
+    };
+    img.src = urls[0];
+    containerEl.appendChild(img);
+}
+
+// Try each URL sequentially; return the first successful body text.
+async function fetchDescription(urls) {
+    for (const url of urls) {
+        try {
+            const r = await fetch(url, { cache: 'no-cache' });
+            if (r.ok) {
+                const t = await r.text();
+                if (t && t.trim().length > 0) return t;
+            }
+        } catch (e) { /* try next */ }
+    }
+    return null;
+}
 
 function renderCharacters() {
     const grid = document.getElementById('char-grid');
@@ -596,13 +671,11 @@ function renderCharacters() {
         const c = CHARACTER_DEX[idx];
         const card = document.createElement('div');
         card.className = 'char-card';
-        const avatarHTML = c.avatar
-            ? `<img src="${c.avatar}" alt="${c.name}" onerror="this.parentNode.textContent='❓'">`
-            : '❓';
         card.innerHTML = `
-            <div class="avatar">${avatarHTML}</div>
+            <div class="avatar"></div>
             <div class="cname">${c.name}</div>
             <div class="cstat">HP ${c.stats.hp} · ATK ${c.stats.atk}</div>`;
+        attachFallbackImage(card.querySelector('.avatar'), c.avatarUrls, c.name);
         card.onclick = () => openCharacterDetail(idx);
         grid.appendChild(card);
     });
@@ -615,12 +688,8 @@ function openCharacterDetail(idx) {
     document.getElementById('detail-title').innerText = c.name;
     const wrap = document.getElementById('detail-content');
 
-    const avatarHTML = c.avatar
-        ? `<img src="${c.avatar}" alt="${c.name}" onerror="this.parentNode.textContent='❓'">`
-        : '❓';
-
     wrap.innerHTML = `
-        <div class="detail-avatar">${avatarHTML}</div>
+        <div class="detail-avatar" id="detail-avatar"></div>
         <div class="detail-name">${c.name}</div>
         <table class="stat-table">
             <tr><td>生命值 HP</td><td>${c.stats.hp}</td></tr>
@@ -631,22 +700,20 @@ function openCharacterDetail(idx) {
             <tr><td>終極技能冷卻 S3 CD</td><td>${(c.stats.s3Cd / 1000).toFixed(1)} s</td></tr>
             <tr><td>普攻間隔 ATK INTERVAL</td><td>${(c.stats.atkInt / 1000).toFixed(2)} s</td></tr>
         </table>
-        <div class="detail-desc" id="detail-desc">${c.description ? '載入角色描述中…' : '❓ 尚未提供角色描述。'}</div>`;
+        <div class="detail-desc" id="detail-desc" data-idx="${idx}">${c.descriptionUrls.length ? '載入角色描述中…' : '❓ 尚未提供角色描述。'}</div>`;
 
+    attachFallbackImage(document.getElementById('detail-avatar'), c.avatarUrls, c.name);
     showOnly('page-char-detail');
 
-    if (c.description) {
-        fetch(c.description)
-            .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
-            .then(txt => {
-                const el = document.getElementById('detail-desc');
-                if (el) el.textContent = txt;
-            })
-            .catch(() => {
-                const el = document.getElementById('detail-desc');
-                if (el) el.innerHTML =
-                    `無法自動載入描述。<a href="${c.description}" target="_blank" rel="noopener">點此開啟原始檔案</a>`;
-            });
+    if (c.descriptionUrls.length) {
+        fetchDescription(c.descriptionUrls).then(txt => {
+            const el = document.getElementById('detail-desc');
+            // guard: user might have opened a different character meanwhile
+            if (!el || el.dataset.idx !== String(idx)) return;
+            if (txt) el.textContent = txt;
+            else el.innerHTML =
+                `無法自動載入描述。<a href="${c.descriptionUrls[0]}" target="_blank" rel="noopener">點此開啟原始檔案</a>`;
+        });
     }
 }
 
@@ -668,6 +735,9 @@ function initUI() {
     on('restart-btn',    () => { gameRunning = false; playAgain = false; clearGameTimers(); showOnly('home-page'); });
     on('rechooseChar-btn',()=> { gameRunning = false; playAgain = false; clearGameTimers(); renderMenu(1); renderMenu(2); showOnly('menu'); });
     on('playAgain-btn',  () => { if (p1 && p2) startGame(); });
+
+    // Start button on character-select screen
+    on('start-btn',      () => startGame());
 
     renderMenu(1); renderMenu(2);
     showOnly('home-page');
