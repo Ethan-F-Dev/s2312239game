@@ -8578,44 +8578,46 @@ if (p.charIdx === 31) {
               floatTexts.push(new FloatText(p.x, p.y - 100, "MISS BONUS!", "cyan", 30));
             }
           }, 1200);
-        } else if(p.charIdx === 0) {
-          if(dist(p, p.target) > 250) {
-                p.cd.s3 = 0;
-                floatTexts.push(new FloatText(p.x, p.y-80, "No Target!", "gray"));
-                return;
-            }
-            p.isCasting = true; 
-            p.x = p.target.x - Math.cos(p.angle)*60; p.y = p.target.y - Math.sin(p.angle)*60; 
-            p.activeWarning = { type:'circle', r: 150, color: 'rgba(75,0,130,0.5)' }; 
-            p.target.applyStatus('superStunned', 1100); // 使用正確的 stunned
-            let c = 0;
-            let si = setGameInterval(() => {
-                // 1. Abort if caster died, got interrupted, or target vanished/died
-                if (!p || p.hp <= 0 || !p.isCasting || !p.target || p.target.hp <= 0) {
-                    clearGameInterval(si); // Use clearInterval(si) ONLY if setGameInterval returns a native timer ID
-                    if (p) {
-                        p.isCasting = false;
-                        p.activeWarning = null;
-                    }
-                    return;
-                }
+        } else if (p.charIdx === 0) {
+          if (!p.target || dist(p, p.target) > 250) {
+              p.cd.s3 = 0;
+              floatTexts.push(new FloatText(p.x, p.y - 80, "No Target!", "gray"));
+              return;
+          }
 
-                c++;
-                let act = p.target.takeDamage(400, 0);
+          p.isCasting = true;
+          p.x = p.target.x - Math.cos(p.angle) * 60;
+          p.y = p.target.y - Math.sin(p.angle) * 60;
+          p.activeWarning = { type: 'circle', r: 150, color: 'rgba(75,0,130,0.5)' };
+          p.target.applyStatus('superStunned', 1100);
 
-                // 2. Safely read damage results in case target was invulnerable/dodged
-                if (act) {
-                    p.heal((act.hpDmg || 0) + (act.shieldDmg || 0) * 0.5);
-                }
+          let hits = 0;
+          const si = setGameInterval(() => {
+              const stopSkill = () => {
+                  clearGameInterval(si);
+                  if (p) {
+                      p.isCasting = false;
+                      p.activeWarning = null;
+                  }
+              };
 
-                shakeAmount = 20;
+              if (!p || p.hp <= 0 || !p.isCasting || !p.target || p.target.hp <= 0) {
+                  stopSkill();
+                  return;
+              }
 
-                if (c >= 3) {
-                    clearGameInterval(si);
-                    p.isCasting = false;
-                    p.activeWarning = null;
-                }
-            }, 350);
+              const act = p.target.takeDamage(400, 0);
+              if (act) {
+                  p.heal((act.hpDmg || 0) + (act.shieldDmg || 0) * 0.5);
+              }
+
+              shakeAmount = 20;
+              hits++;
+
+              if (hits >= 3) {
+                  stopSkill();
+              }
+          }, 350);
         }else if (p.charIdx === 1) {
           if (!p.taiS1Active) {
             p.isUntouchable = true;
