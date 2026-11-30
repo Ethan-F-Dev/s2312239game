@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>巔峰對決 - 新真傷更新</title>
 
-    <!-- RAPIER: UMD build, NOT a module import. Works inside Apps Script IFRAME sandbox. -->
+    <!-- RAPIER: UMD build, works inside Apps Script IFRAME sandbox. -->
     <script src="https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/rapier3d-compat.js"></script>
     <script>
       (function () {
@@ -14,10 +14,7 @@
           window.dispatchEvent(new Event('rapier-ready'));
           return;
         }
-        // RAPIER.compat's init() may reject under Apps Script's CSP (WASM).
-        // That's fine — the game logic doesn't actually call RAPIER, so swallow it.
         RAPIER.init().then(function () {
-          console.log('[RAPIER] ready');
           window.dispatchEvent(new Event('rapier-ready'));
         }).catch(function (e) {
           console.warn('[RAPIER] init failed (non-fatal):', e);
@@ -119,6 +116,16 @@
         .back-btn:hover { background:#2c2c40; border-color:#8c7ae6; color:#fff; }
         .back-btn:active { transform: scale(0.96); }
         .page-body { flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:16px; }
+        .page-footer {
+            flex: 0 0 auto;
+            text-align: center;
+            padding: 12px;
+            font-size: 12px;
+            color: #8b94a0;
+            border-top: 1px solid #2a2a3d;
+            letter-spacing: 1px;
+            background: #08080d;
+        }
 
         .building { display:flex; flex-direction:column; align-items:center; justify-content:center;
             height:100%; gap:14px; }
@@ -190,7 +197,7 @@
         .achievement-banner.show { opacity:1; clip-path: inset(0 0% 0 0); }
         #menu { position:absolute; inset:0; background: radial-gradient(circle, #222, #000);
             display:none; flex-direction:column; z-index:9999; pointer-events:auto; }
-        #btn-menu-home { position:absolute; top:14px; left:14px; z-index:10001; }
+        #btn-menu-home { position:absolute; top:14px; left:50%; transform:translateX(-50%); z-index:10001; }
         .split-half { flex:1; display:grid; grid-template-columns: repeat(3, 1fr); gap:10px;
             justify-items:center; align-content:center; padding:20px; position:relative; }
         .p2-menu { transform: rotate(180deg); border-bottom: 2px solid #444; }
@@ -307,6 +314,7 @@
     <div class="page-body">
         <div class="char-grid" id="char-grid"></div>
     </div>
+    <div class="page-footer">Founder &amp; Artist: Martin</div>
 </div>
 
 <!-- ==================== CHARACTER DETAIL ==================== -->
@@ -318,6 +326,7 @@
     <div class="page-body">
         <div class="detail-wrap" id="detail-content"></div>
     </div>
+    <div class="page-footer">Founder &amp; Artist: Martin</div>
 </div>
 
 <!-- ==================== IN-GAME UI ==================== -->
@@ -499,11 +508,22 @@ function selectChar(pIdx, charIdx) {
 
 // ==================================================================
 // PART 2 : YOUR GAME LOGIC — PASTE HERE
-// ==================================================================
-// Copy your original game code (gameLoop, draw, Player class,
-// castAtk/castS1/castS2/castS3/castRecover/castEx/playSkillSound,
-// bindButtons, updateButtonCD, showAchievement, Particle,
-// Projectile, FloatText) verbatim into this space.
+// ------------------------------------------------------------------
+// Copy the following from your original ClassicGame.html and paste
+// below this comment (in this exact order):
+//   • bindButtons()
+//   • updateButtonCD()
+//   • showAchievement()
+//   • gameLoop()
+//   • draw()
+//   • class Particle
+//   • class Projectile
+//   • class FloatText
+//   • class Player         (full, including update() and all skills)
+//   • castAtk / castS1 / castS2 / castS3 / castRecover / castEx / playSkillSound
+//   • any other helper the Player class references
+//
+// Only checkMatchEnd / startGame / backToMenu are provided below.
 // ==================================================================
 
     function updateButtonCD(p, prefix) {
@@ -616,7 +636,7 @@ function selectChar(pIdx, charIdx) {
                  if(p.target.charIdx === 1 && p.target.taiS1Active && dist(p, p.target) < 300) {
                      p.x += (p.target.x - p.x) * 0.1; p.y += (p.target.y - p.y) * 0.3; // Suction 0.3
                  }
-                 if(p.target?.charIdx === 12 && p.target?.skills?.s2?.active){}
+                 if(p.target.charIdx === 12 && p.target.skills.s2.active){}
              }
              
              // Mars S3 Flight
@@ -854,32 +874,28 @@ function selectChar(pIdx, charIdx) {
                 ctx.fillStyle="rgba(128,0,128,0.2)"; ctx.fill(); 
                 ctx.strokeStyle="purple"; ctx.lineWidth=2; ctx.stroke();
                 ctx.restore();
-                
-// Call example:
-drawImage("https://cdn.jsdelivr.net/gh/s2312239-sketch/s2312239Database@main/photos/plato.webp", p.x, p.y, 5, 5);
+
             }
 	
 	// 🔴 新增雨昊的煙霧繪製
-        [p1, p2].forEach(p => {
-            if (p.charIdx === 31 && p.yhSmokes) {
-                p.yhSmokes.forEach(smoke => {
-                    ctx.save();
-                    ctx.beginPath();
-                    // 畫出直徑 100px (半徑 s.r，前面設定為 50) 的圓形
-                    ctx.arc(smoke.x, smoke.y, smoke.r, 0, Math.PI * 2);
+	   if (p.charIdx === 31 && p.yhSmokes) {
+            p.yhSmokes.forEach(smoke => {
+                ctx.save();
+                ctx.beginPath();
+                // 畫出直徑 100px (半徑 s.r，前面設定為 50) 的圓形
+                ctx.arc(smoke.x, smoke.y, smoke.r, 0, Math.PI * 2);
                     
-                    // 填滿半透明灰色
-                    ctx.fillStyle = "rgba(105, 105, 105, 0.5)"; // 灰色，50%透明度
-                    ctx.fill();
+                // 填滿半透明灰色
+                ctx.fillStyle = "rgba(105, 105, 105, 0.5)"; // 灰色，50%透明度
+                ctx.fill();
                     
-                    // 可以加一點淡淡的邊框讓它更好看 (可選)
-                    ctx.lineWidth = 2;
-                    ctx.strokeStyle = "rgba(169, 169, 169, 0.8)";
-                    ctx.stroke();
-                    ctx.restore();
-                });
-            }
-        });
+                // 可以加一點淡淡的邊框讓它更好看 (可選)
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = "rgba(169, 169, 169, 0.8)";
+                ctx.stroke();
+                ctx.restore();
+            });
+        }
 	// Seven-Star Marks (🍬)
             if (p.charIdx === 34) {
                 p.qxMarks.forEach(m => {
@@ -8506,6 +8522,7 @@ if (p.charIdx === 31) {
              p.marsS3Timer = 0;
         }
         
+
         // ... (Existing)
         else if(p.charIdx === 5) { // Jiming Ult
             shakeAmount = 40; p.target.applyStatus('slow', 3000); p.target.buffs.slow = 0.8;
@@ -8519,61 +8536,135 @@ if (p.charIdx === 31) {
              
              p.addJimingStack(); p.triggerJimingDodge();
              if(dist(p.jimingUltZone, p.target) < 272) { p.target.takeDamage(300, 5); p.target.applyStatus('stunned', 1000); }
-        } else if(p.charIdx === 4) { // Swordman S3
-             p.isChargingUlt = true; p.isUntouchable = true; p.applyStatus('superArmor', 1500);
-             p.isCasting = false; floatTexts.push(new FloatText(p.x, p.y - 80, "蓄力中!", "white"));
-             p.activeWarning = { type: 'rect', l: 550, h: 300, color: 'rgba(0,191,255,0.4)' };
-             const joy = p.id === 1 ? p1Touch : p2Touch;
-             let dashAng = p.angle; if (Math.abs(joy.joyX) > 0.1 || Math.abs(joy.joyY) > 0.1) dashAng = Math.atan2(joy.joyY, joy.joyX);
-             p.ultLockedAngle = dashAng;
-             setGameTimeout(() => { 
-                 p.isChargingUlt = false; 
-                 p.isCasting = false; 
-                 p.activeWarning = null; 
-                 p.isUntouchable = false;
-                 let tx = p.x + Math.cos(p.ultLockedAngle) * 550;
-                 let ty = p.y + Math.sin(p.ultLockedAngle) * 550;
-                 p.x = tx; p.y = ty;
-                 let vX = p.target.x - p.x, vY = p.target.y - p.y;
-                 let localX = vX * Math.cos(-p.ultLockedAngle) - vY * Math.sin(-p.ultLockedAngle);
-                 let localY = vX * Math.sin(-p.ultLockedAngle) + vY * Math.cos(-p.ultLockedAngle); 
-                 if(localX >= -550 && localX <= 0 && Math.abs(localY) <= 150 + p.target.radius) { 
-                     let dmg = 550 + (p.maxHp - p.hp) * 0.78; 
-                     let cr = p.calculateCrit(dmg); 
-                     p.target.takeDamage(cr.damage, 4, cr.isCrit); 
-                     p.heal(cr.damage * 0.15); p.addCombo(); 
-                     shakeAmount = 60; for(let i=0; i<30; i++) particles.push(new Particle(p.target.x, p.target.y, "cyan", "normal", "🩵", 1.0, 1.2)); 
-                     
-                 } else {
-                         p.heal(500); 
-                         p.missBuffTimer = 5000; 
-                         floatTexts.push(new FloatText(p.x, p.y - 100, "MISS BONUS!", "cyan", 30)); 
-                     
-                 }
-                 }, 1200);
+            
+        } else if(p.charIdx === 4){ 
+          // Swordman S3
+          p.isChargingUlt = true; 
+          p.isUntouchable = true; 
+          p.applyStatus('superArmor', 1500);
+          p.isCasting = false; 
+          floatTexts.push(new FloatText(p.x, p.y - 80, "蓄力中!", "white"));
+          p.activeWarning = { type: 'rect', l: 550, h: 300, color: 'rgba(0,191,255,0.4)' };
+          const joy = p.id === 1 ? p1Touch : p2Touch;
+          let dashAng = p.angle; 
+          if (Math.abs(joy.joyX) > 0.1 || Math.abs(joy.joyY) > 0.1){
+            dashAng = Math.atan2(joy.joyY, joy.joyX);
+          }
+          p.ultLockedAngle = dashAng;
+          setGameTimeout(() => { 
+            p.isChargingUlt = false; 
+            p.isCasting = false; 
+            p.activeWarning = null; 
+            p.isUntouchable = false;
+            let tx = p.x + Math.cos(p.ultLockedAngle) * 550;
+            let ty = p.y + Math.sin(p.ultLockedAngle) * 550;
+            p.x = tx; p.y = ty;
+            let vX = p.target.x - p.x, vY = p.target.y - p.y;
+            let localX = vX * Math.cos(-p.ultLockedAngle) - vY * Math.sin(-p.ultLockedAngle);
+            let localY = vX * Math.sin(-p.ultLockedAngle) + vY * Math.cos(-p.ultLockedAngle); 
+            if (localX >= -550 && localX <= 0 && Math.abs(localY) <= 150 + p.target.radius) {
+              let dmg = 550 + (p.maxHp - p.hp) * 0.78;
+              let cr = p.calculateCrit(dmg);
+              p.target.takeDamage(cr.damage, 4, cr.isCrit);
+              p.heal(cr.damage * 0.15);
+              p.addCombo();
+              shakeAmount = 60;
+              for (let i = 0; i < 30; i++) {
+                particles.push(new Particle(p.target.x, p.target.y, "cyan", "normal", "🩵", 1.0, 1.2));
+              }
+            } else {
+              p.heal(500);
+              p.missBuffTimer = 5000;
+              floatTexts.push(new FloatText(p.x, p.y - 100, "MISS BONUS!", "cyan", 30));
+            }
+          }, 1200);
         } else if(p.charIdx === 0) {
           if(dist(p, p.target) > 250) {
+                p.cd.s3 = 0;
+                floatTexts.push(new FloatText(p.x, p.y-80, "No Target!", "gray"));
+                return;
+            }
+            p.isCasting = true; 
+            p.x = p.target.x - Math.cos(p.angle)*60; p.y = p.target.y - Math.sin(p.angle)*60; 
+            p.activeWarning = { type:'circle', r: 150, color: 'rgba(75,0,130,0.5)' }; 
+            p.target.applyStatus('superStunned', 1100); // 使用正確的 stunned
+            let c = 0;
+            let si = setGameInterval(() => {
+                // 1. Abort if caster died, got interrupted, or target vanished/died
+                if (!p || p.hp <= 0 || !p.isCasting || !p.target || p.target.hp <= 0) {
+                    clearGameInterval(si); // Use clearInterval(si) ONLY if setGameInterval returns a native timer ID
+                    if (p) {
+                        p.isCasting = false;
+                        p.activeWarning = null;
+                    }
+                    return;
+                }
+
+                c++;
+                let act = p.target.takeDamage(400, 0);
+
+                // 2. Safely read damage results in case target was invulnerable/dodged
+                if (act) {
+                    p.heal((act.hpDmg || 0) + (act.shieldDmg || 0) * 0.5);
+                }
+
+                shakeAmount = 20;
+
+                if (c >= 3) {
+                    clearGameInterval(si);
+                    p.isCasting = false;
+                    p.activeWarning = null;
+                }
+            }, 350);
+        }else if (p.charIdx === 1) {
+          if (!p.taiS1Active) {
+            p.isUntouchable = true;
+            p.isCasting = true;
+            p.buffs.speed = 4.0;
+            p.activeWarning = { type: 'circle', r: 120, color: 'rgba(255,165,0,0.4)' };
+            let c = 0;
+            let iInt = setGameInterval(() => {
+              c++;
+              p.x += (p.id === 1 ? p1Touch.joyX : p2Touch.joyX) * p.speed * 4;
+              p.y += (p.id === 1 ? p1Touch.joyY : p2Touch.joyY) * p.speed * 4;
+              if (c % 30 === 0 && dist(p, p.target) < 120) {
+                p.target.takeDamage(80, 1);
+                p.flame += 10;
+              }
+              if (c > 200) {
+                clearInterval(iInt);
+                p.isUntouchable = false;
+                p.isCasting = false;
+                p.stateTimer = 8000;
+                p.buffs.atk = 1.2;
+                p.taiUltActive = true;
+                p.cd.s1 = 0;
+                p.cd.s2 = 0;
+                floatTexts.push(new FloatText(p.x, p.y - 100, "Refreshed!", "gold"));
+              }
+            }, 16);
+          } else {
             p.cd.s3 = 0;
-            floatTexts.push(new FloatText(p.x, p.y-80, "No Target!", "gray"));
-            return;
           }
-          p.isCasting = true; 
-          p.x = p.target.x - Math.cos(p.angle)*60;
-          p.y = p.target.y - Math.sin(p.angle)*60; 
-          p.activeWarning = { type:'circle', r: 150, color: 'rgba(75,0,130,0.5)' }; 
-          p.target.applyStatus('superStunned', 1100); // 使用正確的 stunned
-          let c = 0; let si = setGameInterval(() => { 
-            c++; 
-            let act = p.target.takeDamage(400, 0); 
-            p.heal(act.hpDmg + act.shieldDmg*0.5); 
-            shakeAmount = 20; 
-            if(c >= 3) { 
-              clearInterval(si); p.isCasting = false; p.activeWarning = null;
-            } 
-          }, 350); 
         }
-        else if(p.charIdx === 1) { if(!p.taiS1Active){p.isUntouchable = true; p.isCasting = true; p.buffs.speed = 4.0; p.activeWarning = { type:'circle', r:120, color:'rgba(255,165,0,0.4)' }; let c = 0; let iInt = setGameInterval(() => { c++; p.x += (p.id===1?p1Touch.joyX:p2Touch.joyX)*p.speed*4; p.y += (p.id===1?p1Touch.joyY:p2Touch.joyY)*p.speed*4; if(c%30===0 && dist(p, p.target)<120) {p.target.takeDamage(80, 1);p.flame += 10} if(c > 200) { clearInterval(iInt); p.isUntouchable = false; p.isCasting = false; p.stateTimer = 8000; p.buffs.atk = 1.2; p.taiUltActive = true; p.cd.s1 = 0; p.cd.s2 = 0; floatTexts.push(new FloatText(p.x, p.y-100, "Refreshed!", "gold")); } }, 16); }else{p.cd.s3 = 0;}}
-        else if(p.charIdx === 2) { const tx = p.target.x, ty = p.target.y; p.activeWarning = { type:'circle', r:120, x: tx, y: ty, color: 'rgba(255,255,0,0.6)' }; setGameTimeout(() => { for(let i=0; i<15; i++) particles.push(new Particle(tx, ty, "gold", "normal", "⚡", 1.0, 2.0)); if(dist({x: tx, y: ty}, p.target) < 120) { p.target.takeDamage(600, 2); p.applySlow(0.4); p.cd.s1 = 0; p.cd.s2 = 0; shakeAmount = 20; floatTexts.push(new FloatText(p.x, p.y-80, "Refreshed!", "gold")); } p.activeWarning = null; }, 1000); }
+        else if(p.charIdx === 2) { 
+          const tx = p.target.x, ty = p.target.y; 
+          p.activeWarning = { type:'circle', r:120, x: tx, y: ty, color: 'rgba(255,255,0,0.6)' }; 
+          setGameTimeout(() => { 
+            for(let i=0; i<15; i++){
+              particles.push(new Particle(tx, ty, "gold", "normal", "\u26A1", 1.0, 2.0))
+            }; 
+            if(dist({x: tx, y: ty}, p.target) < 120) { 
+              p.target.takeDamage(600, 2); 
+              p.applySlow(0.4); 
+              p.cd.s1 = 0; 
+              p.cd.s2 = 0; 
+              shakeAmount = 20; 
+              floatTexts.push(new FloatText(p.x, p.y-80, "Refreshed!", "gold")); 
+              } 
+              p.activeWarning = null; 
+              }, 1000); 
+              }
         else if(p.charIdx === 3) {
             let rageUsed = p.isRageMode ? 3 : p.rage; const targetX = p.target.x, targetY = p.target.y; p.isCasting = true;
             p.activeWarning = { type:'circle', r:252, x: targetX, y: targetY, color:'rgba(255,0,0,0.7)' }; 
@@ -8824,87 +8915,7 @@ if (p.charIdx === 31) {
         audio.currentTime = 0;
         audio.play().catch(err => console.log("音效播放失敗(可能是瀏覽器限制):"+soundUrl, err));
     }
-    window.onload = function() {
-        const modeButtons = document.querySelectorAll('.mode-btn');
-        const gameModeOverlay = document.getElementById('game-mode');
-        
-        // FORCE the menu to be fully visible and active right away on load
-        if (gameModeOverlay) {
-            gameModeOverlay.style.display = "flex";
-            gameModeOverlay.style.opacity = "1";
-            gameModeOverlay.style.visibility = "visible";
-            gameModeOverlay.style.transition = "opacity 0.4s ease, visibility 0.4s";
-        }
 
-        modeButtons.forEach(button => {
-            button.addEventListener('click', () => {
-                // Remove 'selected' from all buttons, add to this one
-                modeButtons.forEach(btn => btn.classList.remove('selected'));
-                button.classList.add('selected');
-                
-            });
-        });
-
-        // Keep your original game initialization functions untouched
-        resize();
-        renderMenu(1); 
-        renderMenu(2);
-        bindButtons();
-        
-        const startBtn = document.getElementById('start-btn');
-        if(startBtn) {
-            startBtn.onclick = startGame;
-            startBtn.addEventListener('touchstart', (e) => { e.preventDefault(); startGame(); });
-        }
-        
-        const restartBtn = document.getElementById('restart-btn');
-        if(restartBtn) {
-            const handleRestart = (e) => {
-                if (e) e.preventDefault();
-                p1SelChar = {};
-                p2SelChar = {};
-                // FORCE the game mode screen to reappear when restarting
-                if (gameModeOverlay) {
-                    gameModeOverlay.style.display = "flex";
-                    setTimeout(() => {
-                        gameModeOverlay.style.opacity = "1";
-                        gameModeOverlay.style.visibility = "visible";
-                    }, 10);
-                }
-                
-                // Run your original backToMenu logic
-                backToMenu();
-            };
-
-            restartBtn.onclick = handleRestart;
-            restartBtn.addEventListener('touchstart', handleRestart);
-        }
-        const rechooseCharbtn = document.getElementById('rechooseChar-btn');
-        if(rechooseCharbtn) {
-            const handleRestart = (e) => {
-                if (e) e.preventDefault()
-                p1SelChar = {};
-                p2SelChar = {};
-                // Run your original backToMenu logic
-                backToMenu();
-            };
-
-            rechooseCharbtn.onclick = handleRestart;
-            rechooseCharbtn.addEventListener('touchstart', handleRestart);
-        }
-        const playAgainbtn = document.getElementById('playAgain-btn');
-        if(playAgainbtn) {
-            const handleRestart = (e) => {
-                if (e) e.preventDefault();
-                document.getElementById('game-over').style.display = 'none';
-                playAgain = true;
-                startGame();
-            };
-            playAgainbtn.onclick = handleRestart;
-            playAgainbtn.addEventListener('touchstart', handleRestart);
-        }
-        window.addEventListener('resize', resize);
-    };
 
 /* ---------------------------------------------------------------
    Updated: checkMatchEnd  (single-round only — SF mode removed)
@@ -9016,26 +9027,27 @@ const DATABASE_REPOS = [
 ];
 const DATABASE_BRANCH = 'main';
 
-function buildUrls(pathVariants) {
+function buildUrls(paths) {
     const urls = [];
     for (const repo of DATABASE_REPOS) {
-        for (const path of pathVariants) {
-            urls.push(`https://cdn.jsdelivr.net/gh/${repo}@${DATABASE_BRANCH}/${path}`);
-            urls.push(`https://raw.githubusercontent.com/${repo}/${DATABASE_BRANCH}/${path}`);
+        for (const path of paths) {
+            urls.push('https://cdn.jsdelivr.net/gh/' + repo + '@' + DATABASE_BRANCH + '/' + path);
+            urls.push('https://raw.githubusercontent.com/' + repo + '/' + DATABASE_BRANCH + '/' + path);
         }
     }
     return urls;
 }
 
-const CHAR0_AVATAR_URLS = buildUrls([
-    'Photos/Character0_%20avatarIcon.jpg',
-    'photos/Character0_%20avatarIcon.jpg',
-    'Photos/Character0_avatarIcon.jpg'
-]);
-const CHAR0_DESC_URLS = buildUrls([
-    'Descriptions/Character0_description.txt',
-    'descriptions/Character0_description.txt'
-]);
+function charAssetUrls(index) {
+    return {
+        avatarUrls: buildUrls([
+            'Photos/Character' + index + '_%20avatarIcon.jpg'
+        ]),
+        descriptionUrls: buildUrls([
+            'Descriptions/Character' + index + '_description.txt'
+        ])
+    };
+}
 
 const CHARACTER_DEX = {};
 CHAR_DATA.forEach((c, i) => {
@@ -9045,13 +9057,8 @@ CHAR_DATA.forEach((c, i) => {
             hp: c.hp, atk: c.atk, speed: c.speed,
             s1Cd: c.s1Cd, s2Cd: c.s2Cd, s3Cd: c.s3Cd, atkInt: c.atkInt
         },
-        avatarUrls: [],
-        descriptionUrls: []
+        ...charAssetUrls(i)
     };
-});
-Object.assign(CHARACTER_DEX[0], {
-    avatarUrls: CHAR0_AVATAR_URLS,
-    descriptionUrls: CHAR0_DESC_URLS
 });
 
 function attachFallbackImage(containerEl, urls, altText) {
@@ -9059,6 +9066,8 @@ function attachFallbackImage(containerEl, urls, altText) {
     if (!urls || urls.length === 0) { containerEl.textContent = '❓'; return; }
     const img = document.createElement('img');
     img.alt = altText || '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
     let i = 0;
     img.onerror = () => {
         i++;
@@ -9070,14 +9079,23 @@ function attachFallbackImage(containerEl, urls, altText) {
 }
 
 async function fetchDescription(urls) {
-    for (const url of urls) {
-        try {
-            const r = await fetch(url, { cache: 'no-cache' });
-            if (r.ok) {
-                const t = await r.text();
-                if (t && t.trim().length > 0) return t;
+    // Never rejects. Always resolves to: description text, or null.
+    try {
+        if (!urls || typeof urls[Symbol.iterator] !== 'function') return null;
+        if (typeof fetch !== 'function') return null;
+        for (const url of urls) {
+            try {
+                const r = await fetch(url, { cache: 'no-cache' });
+                if (r && r.ok) {
+                    const t = await r.text();
+                    if (t && t.trim().length > 0) return t;
+                }
+            } catch (e) {
+                // swallow per-URL failures and try the next one
             }
-        } catch (e) { /* try next */ }
+        }
+    } catch (outer) {
+        // swallow anything unexpected (non-iterable urls, etc.)
     }
     return null;
 }
@@ -9125,42 +9143,121 @@ function openCharacterDetail(idx) {
     attachFallbackImage(document.getElementById('detail-avatar'), c.avatarUrls, c.name);
     showOnly('page-char-detail');
 
-    if (c.descriptionUrls.length) {
-        fetchDescription(c.descriptionUrls).then(txt => {
-            const el = document.getElementById('detail-desc');
-            if (!el || el.dataset.idx !== String(idx)) return;
-            if (txt) el.textContent = txt;
-            else el.innerHTML =
-                `無法自動載入描述。<a href="${c.descriptionUrls[0]}" target="_blank" rel="noopener">點此開啟原始檔案</a>`;
-        });
+    if (c.descriptionUrls && c.descriptionUrls.length) {
+        fetchDescription(c.descriptionUrls)
+            .then(txt => {
+                const el = document.getElementById('detail-desc');
+                if (!el || el.dataset.idx !== String(idx)) return;
+                if (txt) {
+                    el.textContent = txt;
+                } else {
+                    const firstUrl = c.descriptionUrls[0] || '#';
+                    el.innerHTML =
+                        '無法自動載入描述。<a href="' + firstUrl +
+                        '" target="_blank" rel="noopener">點此開啟原始檔案</a>';
+                }
+            })
+            .catch(() => {
+                const el = document.getElementById('detail-desc');
+                if (!el || el.dataset.idx !== String(idx)) return;
+                const firstUrl = (c.descriptionUrls && c.descriptionUrls[0]) || '#';
+                el.innerHTML =
+                    '無法自動載入描述。<a href="' + firstUrl +
+                    '" target="_blank" rel="noopener">點此開啟原始檔案</a>';
+            });
     }
 }
 
-// ---------- Bind navigation ----------
-function initUI() {
-    const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
+/* ---------- drawImage shim ----------
+   Handles legacy `drawImage(url, x, y, w, h)` calls (e.g. Jingshan aura).
+   Loads + caches images; silently no-ops on failure (no ReferenceError). */
+const __imgCache = Object.create(null);
+function drawImage(src, x, y, w, h) {
+    if (typeof src !== 'string' || !src) return;
+    let entry = __imgCache[src];
+    if (!entry) {
+        entry = __imgCache[src] = { img: new Image(), loaded: false, failed: false };
+        entry.img.crossOrigin = 'anonymous';
+        entry.img.onload  = () => { entry.loaded = true; };
+        entry.img.onerror = () => { entry.failed = true; };
+        entry.img.src = src;
+    }
+    if (!entry.loaded) return;
+    if (typeof ctx === 'undefined' || !ctx) return;
+    try {
+        const ww = (typeof w === 'number' && w > 0) ? w : 32;
+        const hh = (typeof h === 'number' && h > 0) ? h : 32;
+        ctx.drawImage(entry.img, x - ww / 2, y - hh / 2, ww, hh);
+    } catch (e) { /* tainted-canvas or other one-off errors: swallow */ }
+}
 
+/* ---------- Button helper: click + touch with preventDefault ---------- */
+function bindClickOrTouch(el, handler) {
+    if (!el) return;
+    el.onclick = (e) => { if (e) e.preventDefault(); handler(); };
+    el.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        handler();
+    }, { passive: false });
+}
+
+// ---------- Bind navigation + game buttons ----------
+function initUI() {
+    // Initial size + keep canvas in sync with viewport
+    resize();
+    window.addEventListener('resize', resize);
+    window.addEventListener('orientationchange', () => setTimeout(resize, 120));
+
+    const on = (id, fn) => {
+        const el = document.getElementById(id);
+        if (el) el.onclick = fn;
+    };
+
+    // Home page
     on('btn-home-1v1',   () => { renderMenu(1); renderMenu(2); showOnly('menu'); });
     on('btn-home-star',  () => showOnly('page-star'));
     on('btn-home-ach',   () => { renderAchievements(); showOnly('page-ach'); });
     on('btn-home-chars', () => { renderCharacters(); showOnly('page-chars'); });
 
+    // Back to home from every page
     on('btn-menu-home',  () => { gameRunning = false; showOnly('home-page'); });
     on('btn-star-home',  () => showOnly('home-page'));
     on('btn-ach-home',   () => showOnly('home-page'));
     on('btn-chars-home', () => showOnly('home-page'));
     on('btn-detail-back',() => showOnly('page-chars'));
 
-    on('restart-btn',    () => { gameRunning = false; playAgain = false; clearGameTimers(); showOnly('home-page'); });
-    on('rechooseChar-btn',()=> { gameRunning = false; playAgain = false; clearGameTimers(); renderMenu(1); renderMenu(2); showOnly('menu'); });
-    on('playAgain-btn',  () => { if (p1 && p2) startGame(); });
+    // Game-over buttons — bind with touch support
+    bindClickOrTouch(document.getElementById('restart-btn'), () => {
+        gameRunning = false; playAgain = false; clearGameTimers();
+        showOnly('home-page');
+    });
+    bindClickOrTouch(document.getElementById('rechooseChar-btn'), () => {
+        gameRunning = false; playAgain = false; clearGameTimers();
+        renderMenu(1); renderMenu(2);
+        showOnly('menu');
+    });
+    bindClickOrTouch(document.getElementById('playAgain-btn'), () => {
+        document.getElementById('game-over').style.display = 'none';
+        playAgain = true;
+        startGame();
+    });
 
-    on('start-btn',      () => startGame());
+    // Start (VS) button — bind with touch support
+    bindClickOrTouch(document.getElementById('start-btn'), startGame);
 
-    renderMenu(1); renderMenu(2);
+    // Touch controls (joysticks + skill buttons) — only available after
+    // PART 2 is pasted. Silently skip if not yet defined.
+    if (typeof bindButtons === 'function') {
+        try { bindButtons(); } catch (e) { console.warn('[bindButtons]', e); }
+    }
+
+    // Initial render
+    renderMenu(1);
+    renderMenu(2);
     showOnly('home-page');
 }
 
+// Launch once DOM ready
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => setTimeout(initUI, 0));
 } else {
