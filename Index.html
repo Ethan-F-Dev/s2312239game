@@ -8522,6 +8522,7 @@ if (p.charIdx === 31) {
              p.marsS3Timer = 0;
         }
         
+
         // ... (Existing)
         else if(p.charIdx === 5) { // Jiming Ult
             shakeAmount = 40; p.target.applyStatus('slow', 3000); p.target.buffs.slow = 0.8;
@@ -8584,8 +8585,7 @@ if (p.charIdx === 31) {
                 return;
             }
             p.isCasting = true; 
-            p.x = p.target.x - Math.cos(p.angle)*60;
-            p.y = p.target.y - Math.sin(p.angle)*60; 
+            p.x = p.target.x - Math.cos(p.angle)*60; p.y = p.target.y - Math.sin(p.angle)*60; 
             p.activeWarning = { type:'circle', r: 150, color: 'rgba(75,0,130,0.5)' }; 
             p.target.applyStatus('superStunned', 1100); // 使用正確的 stunned
             let c = 0;
