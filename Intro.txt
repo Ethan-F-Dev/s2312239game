@@ -1,0 +1,4 @@
+Our game is a MOBA based on Honor of Kings, but featuring school teacher and classmate names, the use of emojis is also part of our feature.
+Our development route is to continuously create new characters while maintaining game balance, paired with achievements and titles to make players feel achieved.
+Instead of long time battle and 5v5 team tactics, our game mainly focuses on fast-paced 1v1 and 2v2 battle. Typically speaking the game time for one match is max 2-3 minutes. 
+The game does not contain a reviving tower or monster spawn like Honor of Kings, yet we do expect barriers or terrains. 
