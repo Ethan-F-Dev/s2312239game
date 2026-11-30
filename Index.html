@@ -3,14 +3,53 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta http-equiv="Content-Security-Policy" content="media-src * data: blob:;">
     <title>巔峰對決 - 新真傷更新</title>
-    <script type="module">
-      import RAPIER from 'https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/+esm';
-      await RAPIER.init();
-      window.RAPIER = RAPIER;
-      window.dispatchEvent(new Event('rapier-ready'));
+
+    <!-- RAPIER: UMD build, NOT a module import. Works inside Apps Script IFRAME sandbox. -->
+    <script src="https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/rapier3d-compat.js"></script>
+    <script>
+      (function () {
+        if (!window.RAPIER) {
+          console.warn('[RAPIER] UMD not loaded; game will continue without physics.');
+          window.dispatchEvent(new Event('rapier-ready'));
+          return;
+        }
+        // RAPIER.compat's init() may reject under Apps Script's CSP (WASM).
+        // That's fine — the game logic doesn't actually call RAPIER, so swallow it.
+        RAPIER.init().then(function () {
+          console.log('[RAPIER] ready');
+          window.dispatchEvent(new Event('rapier-ready'));
+        }).catch(function (e) {
+          console.warn('[RAPIER] init failed (non-fatal):', e);
+          window.dispatchEvent(new Event('rapier-ready'));
+        });
+      })();
     </script>
+
+    <!-- Visible error banner: any uncaught JS error appears on screen. -->
+    <script>
+      window.addEventListener('error', function (e) {
+        var box = document.getElementById('__js_err');
+        if (!box) {
+          box = document.createElement('div');
+          box.id = '__js_err';
+          box.style.cssText =
+            'position:fixed;bottom:0;left:0;right:0;z-index:999999;' +
+            'background:rgba(180,0,0,0.92);color:#fff;padding:8px 12px;' +
+            'font-family:monospace;font-size:12px;line-height:1.4;' +
+            'max-height:30vh;overflow:auto;white-space:pre-wrap;';
+          document.body.appendChild(box);
+        }
+        box.textContent += (box.textContent ? '\n' : '') +
+          'JS Error: ' + e.message + '  @ ' + (e.filename || 'inline') + ':' + e.lineno;
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        var box = document.getElementById('__js_err');
+        if (!box) return;
+        box.textContent += '\nUnhandled promise: ' + (e.reason && e.reason.message || e.reason);
+      });
+    </script>
+
     <style>
         :root { --font-main: 'Noto Sans TC', sans-serif; }
         body, html { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#000;
@@ -460,21 +499,11 @@ function selectChar(pIdx, charIdx) {
 
 // ==================================================================
 // PART 2 : YOUR GAME LOGIC — PASTE HERE
-// ------------------------------------------------------------------
-// Copy the following from your GitHub Index.html and paste below:
-//   • bindButtons()
-//   • updateButtonCD()
-//   • showAchievement()
-//   • gameLoop()
-//   • draw()
-//   • class Particle
-//   • class Projectile
-//   • class FloatText
-//   • class Player         (full, including update() and all skills)
-//   • castAtk / castS1 / castS2 / castS3 / castRecover / castEx / playSkillSound
-//   • any other helper the Player class references
-//
-// Only checkMatchEnd / startGame / backToMenu are provided below.
+// ==================================================================
+// Copy your original game code (gameLoop, draw, Player class,
+// castAtk/castS1/castS2/castS3/castRecover/castEx/playSkillSound,
+// bindButtons, updateButtonCD, showAchievement, Particle,
+// Projectile, FloatText) verbatim into this space.
 // ==================================================================
 
     function updateButtonCD(p, prefix) {
@@ -8876,12 +8905,13 @@ if (p.charIdx === 31) {
         }
         window.addEventListener('resize', resize);
     };
+
 /* ---------------------------------------------------------------
    Updated: checkMatchEnd  (single-round only — SF mode removed)
    --------------------------------------------------------------- */
 function checkMatchEnd() {
     if ((p1.hp <= 0 || p2.hp <= 0) && !gameOver) {
-        playSkillSound(9998, 's1');
+        if (typeof playSkillSound === 'function') playSkillSound(9998, 's1');
         gameOver = true;
         setGameTimeout(() => {
             gameRunning = false;
@@ -8896,9 +8926,13 @@ function checkMatchEnd() {
    Updated: startGame
    --------------------------------------------------------------- */
 function startGame() {
+    if (typeof Player !== 'function') {
+        alert('請先把你的完整遊戲邏輯貼到 PART 2 區塊（Player、gameLoop、draw 等），再按 VS。');
+        return;
+    }
     clearGameTimers();
     resize();
-    showOnly(null); // hide all pages
+    showOnly(null);
 
     p1 = new Player(1, p1CharIdx, width / 2, height - 200);
     p2 = new Player(2, p2CharIdx, width / 2, 200);
@@ -8922,10 +8956,9 @@ function backToMenu() {
 }
 
 /* ==================================================================
-   PART 3 : NAVIGATION SYSTEM  (home / star / achievements / characters)
+   PART 3 : NAVIGATION SYSTEM
    ================================================================== */
 
-// Page list — anything else is hidden when showOnly() runs
 const PAGE_IDS = [
     'home-page', 'menu', 'page-star', 'page-ach', 'page-chars',
     'page-char-detail', 'game-over'
@@ -8977,11 +9010,6 @@ function renderAchievements() {
 }
 
 /* ---------- Character dex ---------- */
-// Try a small set of candidate URLs and use whichever loads first.
-//   • jsDelivr CDN (recommended, has CORS + cache + global edge)
-//   • raw.githubusercontent fallback
-//   • both repo owners (in case the DB is hosted under either account)
-//   • both "Photos"/"photos" and "Descriptions"/"descriptions" folder casings
 const DATABASE_REPOS = [
     's2312239-sketch/s2312239Database',
     'Ethan-F-Dev/s2312239Database'
@@ -8999,7 +9027,6 @@ function buildUrls(pathVariants) {
     return urls;
 }
 
-// Candidate URLs for Character 0
 const CHAR0_AVATAR_URLS = buildUrls([
     'Photos/Character0_%20avatarIcon.jpg',
     'photos/Character0_%20avatarIcon.jpg',
@@ -9010,7 +9037,6 @@ const CHAR0_DESC_URLS = buildUrls([
     'descriptions/Character0_description.txt'
 ]);
 
-// Build the dex from CHAR_DATA (all characters), then override char 0
 const CHARACTER_DEX = {};
 CHAR_DATA.forEach((c, i) => {
     CHARACTER_DEX[i] = {
@@ -9019,8 +9045,8 @@ CHAR_DATA.forEach((c, i) => {
             hp: c.hp, atk: c.atk, speed: c.speed,
             s1Cd: c.s1Cd, s2Cd: c.s2Cd, s3Cd: c.s3Cd, atkInt: c.atkInt
         },
-        avatarUrls: [],       // empty → ❓
-        descriptionUrls: []   // empty → ❓
+        avatarUrls: [],
+        descriptionUrls: []
     };
 });
 Object.assign(CHARACTER_DEX[0], {
@@ -9028,8 +9054,6 @@ Object.assign(CHARACTER_DEX[0], {
     descriptionUrls: CHAR0_DESC_URLS
 });
 
-// Attach an <img> that walks through the URL list until one succeeds,
-// and falls back to ❓ if every candidate fails.
 function attachFallbackImage(containerEl, urls, altText) {
     containerEl.innerHTML = '';
     if (!urls || urls.length === 0) { containerEl.textContent = '❓'; return; }
@@ -9045,7 +9069,6 @@ function attachFallbackImage(containerEl, urls, altText) {
     containerEl.appendChild(img);
 }
 
-// Try each URL sequentially; return the first successful body text.
 async function fetchDescription(urls) {
     for (const url of urls) {
         try {
@@ -9105,7 +9128,6 @@ function openCharacterDetail(idx) {
     if (c.descriptionUrls.length) {
         fetchDescription(c.descriptionUrls).then(txt => {
             const el = document.getElementById('detail-desc');
-            // guard: user might have opened a different character meanwhile
             if (!el || el.dataset.idx !== String(idx)) return;
             if (txt) el.textContent = txt;
             else el.innerHTML =
@@ -9133,14 +9155,12 @@ function initUI() {
     on('rechooseChar-btn',()=> { gameRunning = false; playAgain = false; clearGameTimers(); renderMenu(1); renderMenu(2); showOnly('menu'); });
     on('playAgain-btn',  () => { if (p1 && p2) startGame(); });
 
-    // Start button on character-select screen
     on('start-btn',      () => startGame());
 
     renderMenu(1); renderMenu(2);
     showOnly('home-page');
 }
 
-// Launch once DOM ready (RAPIER loads asynchronously; UI is independent of it)
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => setTimeout(initUI, 0));
 } else {
