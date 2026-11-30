@@ -9082,14 +9082,23 @@ function attachFallbackImage(containerEl, urls, altText) {
 }
 
 async function fetchDescription(urls) {
-    for (const url of urls) {
-        try {
-            const r = await fetch(url, { cache: 'no-cache' });
-            if (r.ok) {
-                const t = await r.text();
-                if (t && t.trim().length > 0) return t;
+    // Never rejects. Always resolves to: description text, or null.
+    try {
+        if (!urls || typeof urls[Symbol.iterator] !== 'function') return null;
+        if (typeof fetch !== 'function') return null;
+        for (const url of urls) {
+            try {
+                const r = await fetch(url, { cache: 'no-cache' });
+                if (r && r.ok) {
+                    const t = await r.text();
+                    if (t && t.trim().length > 0) return t;
+                }
+            } catch (e) {
+                // swallow per-URL failures and try the next one
             }
-        } catch (e) { /* try next */ }
+        }
+    } catch (outer) {
+        // swallow anything unexpected (non-iterable urls, etc.)
     }
     return null;
 }
@@ -9137,14 +9146,26 @@ function openCharacterDetail(idx) {
     attachFallbackImage(document.getElementById('detail-avatar'), c.avatarUrls, c.name);
     showOnly('page-char-detail');
 
-    if (c.descriptionUrls.length) {
-        fetchDescription(c.descriptionUrls).then(txt => {
-            const el = document.getElementById('detail-desc');
-            if (!el || el.dataset.idx !== String(idx)) return;
-            if (txt) el.textContent = txt;
-            else el.innerHTML =
-                `無法自動載入描述。<a href="${c.descriptionUrls[0]}" target="_blank" rel="noopener">點此開啟原始檔案</a>`;
-        });
+    if (c.descriptionUrls && c.descriptionUrls.length) {
+        fetchDescription(c.descriptionUrls)
+            .then(txt => {
+                const el = document.getElementById('detail-desc');
+                if (!el || el.dataset.idx !== String(idx)) return;
+                if (txt) {
+                    el.textContent = txt;
+                } else {
+                    const firstUrl = c.descriptionUrls[0] || '#';
+                    el.innerHTML =
+                        `無法自動載入描述。<a href="${firstUrl}" target="_blank" rel="noopener">點此開啟原始檔案</a>`;
+                }
+            })
+            .catch(() => {
+                const el = document.getElementById('detail-desc');
+                if (!el || el.dataset.idx !== String(idx)) return;
+                const firstUrl = (c.descriptionUrls && c.descriptionUrls[0]) || '#';
+                el.innerHTML =
+                    `無法自動載入描述。<a href="${firstUrl}" target="_blank" rel="noopener">點此開啟原始檔案</a>`;
+            });
     }
 }
 
