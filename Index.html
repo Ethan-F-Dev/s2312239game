@@ -8651,7 +8651,9 @@ if (p.charIdx === 31) {
           const tx = p.target.x, ty = p.target.y; 
           p.activeWarning = { type:'circle', r:120, x: tx, y: ty, color: 'rgba(255,255,0,0.6)' }; 
           setGameTimeout(() => { 
-            for(let i=0; i<15; i++) particles.push(new Particle(tx, ty, "gold", "normal", "\u26A1", 1.0, 2.0)); 
+            for(let i=0; i<15; i++){
+              particles.push(new Particle(tx, ty, "gold", "normal", "\u26A1", 1.0, 2.0))
+            }; 
             if(dist({x: tx, y: ty}, p.target) < 120) { 
               p.target.takeDamage(600, 2); 
               p.applySlow(0.4); 
