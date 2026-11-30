@@ -8537,39 +8537,48 @@ if (p.charIdx === 31) {
              if(dist(p.jimingUltZone, p.target) < 272) { p.target.takeDamage(300, 5); p.target.applyStatus('stunned', 1000); }
             
         } else if(p.charIdx === 4){ 
-            // Swordman S3
-            p.isChargingUlt = true; p.isUntouchable = true; p.applyStatus('superArmor', 1500);
-            p.isCasting = false; floatTexts.push(new FloatText(p.x, p.y - 80, "蓄力中!", "white"));
-            p.activeWarning = { type: 'rect', l: 550, h: 300, color: 'rgba(0,191,255,0.4)' };
-            const joy = p.id === 1 ? p1Touch : p2Touch;
-            let dashAng = p.angle; if (Math.abs(joy.joyX) > 0.1 || Math.abs(joy.joyY) > 0.1) dashAng = Math.atan2(joy.joyY, joy.joyX);
-            p.ultLockedAngle = dashAng;
-            setGameTimeout(() => { 
-                p.isChargingUlt = false; 
-                p.isCasting = false; 
-                p.activeWarning = null; 
-                p.isUntouchable = false;
-                let tx = p.x + Math.cos(p.ultLockedAngle) * 550;
-                let ty = p.y + Math.sin(p.ultLockedAngle) * 550;
-                p.x = tx; p.y = ty;
-                let vX = p.target.x - p.x, vY = p.target.y - p.y;
-                let localX = vX * Math.cos(-p.ultLockedAngle) - vY * Math.sin(-p.ultLockedAngle);
-                let localY = vX * Math.sin(-p.ultLockedAngle) + vY * Math.cos(-p.ultLockedAngle); 
-                if(localX >= -550 && localX <= 0 && Math.abs(localY) <= 150 + p.target.radius) { 
-                    let dmg = 550 + (p.maxHp - p.hp) * 0.78; 
-                    let cr = p.calculateCrit(dmg); 
-                    p.target.takeDamage(cr.damage, 4, cr.isCrit); 
-                    p.heal(cr.damage * 0.15); p.addCombo(); 
-                    shakeAmount = 60; for(let i=0; i<30; i++); particles.push(new Particle(p.target.x, p.target.y, "cyan", "normal", "🩵", 1.0, 1.2)); 
-                     
-                } else {
-                    p.heal(500); 
-                    p.missBuffTimer = 5000; 
-                    floatTexts.push(new FloatText(p.x, p.y - 100, "MISS BONUS!", "cyan", 30)); 
-                }
-            }, 1200);
+          // Swordman S3
+          p.isChargingUlt = true; 
+          p.isUntouchable = true; 
+          p.applyStatus('superArmor', 1500);
+          p.isCasting = false; 
+          floatTexts.push(new FloatText(p.x, p.y - 80, "蓄力中!", "white"));
+          p.activeWarning = { type: 'rect', l: 550, h: 300, color: 'rgba(0,191,255,0.4)' };
+          const joy = p.id === 1 ? p1Touch : p2Touch;
+          let dashAng = p.angle; 
+          if (Math.abs(joy.joyX) > 0.1 || Math.abs(joy.joyY) > 0.1){
+            dashAng = Math.atan2(joy.joyY, joy.joyX);
+          }
+          p.ultLockedAngle = dashAng;
+          setGameTimeout(() => { 
+            p.isChargingUlt = false; 
+            p.isCasting = false; 
+            p.activeWarning = null; 
+            p.isUntouchable = false;
+            let tx = p.x + Math.cos(p.ultLockedAngle) * 550;
+            let ty = p.y + Math.sin(p.ultLockedAngle) * 550;
+            p.x = tx; p.y = ty;
+            let vX = p.target.x - p.x, vY = p.target.y - p.y;
+            let localX = vX * Math.cos(-p.ultLockedAngle) - vY * Math.sin(-p.ultLockedAngle);
+            let localY = vX * Math.sin(-p.ultLockedAngle) + vY * Math.cos(-p.ultLockedAngle); 
+            if (localX >= -550 && localX <= 0 && Math.abs(localY) <= 150 + p.target.radius) {
+              let dmg = 550 + (p.maxHp - p.hp) * 0.78;
+              let cr = p.calculateCrit(dmg);
+              p.target.takeDamage(cr.damage, 4, cr.isCrit);
+              p.heal(cr.damage * 0.15);
+              p.addCombo();
+              shakeAmount = 60;
+              for (let i = 0; i < 30; i++) {
+                particles.push(new Particle(p.target.x, p.target.y, "cyan", "normal", "🩵", 1.0, 1.2));
+              }
+            } else {
+              p.heal(500);
+              p.missBuffTimer = 5000;
+              floatTexts.push(new FloatText(p.x, p.y - 100, "MISS BONUS!", "cyan", 30));
+            }
+          }, 1200);
         } else if(p.charIdx === 0) {
-            if(dist(p, p.target) > 250) {
+          if(dist(p, p.target) > 250) {
                 p.cd.s3 = 0;
                 floatTexts.push(new FloatText(p.x, p.y-80, "No Target!", "gray"));
                 return;
