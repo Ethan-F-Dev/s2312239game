@@ -8647,7 +8647,22 @@ if (p.charIdx === 31) {
             p.cd.s3 = 0;
           }
         }
-        else if(p.charIdx === 2) { const tx = p.target.x, ty = p.target.y; p.activeWarning = { type:'circle', r:120, x: tx, y: ty, color: 'rgba(255,255,0,0.6)' }; setGameTimeout(() => { for(let i=0; i<15; i++) particles.push(new Particle(tx, ty, "gold", "normal", "⚡", 1.0, 2.0)); if(dist({x: tx, y: ty}, p.target) < 120) { p.target.takeDamage(600, 2); p.applySlow(0.4); p.cd.s1 = 0; p.cd.s2 = 0; shakeAmount = 20; floatTexts.push(new FloatText(p.x, p.y-80, "Refreshed!", "gold")); } p.activeWarning = null; }, 1000); }
+        else if(p.charIdx === 2) { 
+          const tx = p.target.x, ty = p.target.y; 
+          p.activeWarning = { type:'circle', r:120, x: tx, y: ty, color: 'rgba(255,255,0,0.6)' }; 
+          setGameTimeout(() => { 
+            for(let i=0; i<15; i++) particles.push(new Particle(tx, ty, "gold", "normal", "\u26A1", 1.0, 2.0)); 
+            if(dist({x: tx, y: ty}, p.target) < 120) { 
+              p.target.takeDamage(600, 2); 
+              p.applySlow(0.4); 
+              p.cd.s1 = 0; 
+              p.cd.s2 = 0; 
+              shakeAmount = 20; 
+              floatTexts.push(new FloatText(p.x, p.y-80, "Refreshed!", "gold")); 
+              } 
+              p.activeWarning = null; 
+              }, 1000); 
+              }
         else if(p.charIdx === 3) {
             let rageUsed = p.isRageMode ? 3 : p.rage; const targetX = p.target.x, targetY = p.target.y; p.isCasting = true;
             p.activeWarning = { type:'circle', r:252, x: targetX, y: targetY, color:'rgba(255,0,0,0.7)' }; 
