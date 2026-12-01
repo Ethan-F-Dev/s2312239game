@@ -4445,7 +4445,7 @@ if (this.charIdx === 31) {
                 let sInt = setGameInterval(() => {
                     shots++;
                     projectiles.push(new Projectile(p.x, p.y, aimAngle + (Math.random()-0.5)*0.2, 22, "gray", 0, p, "🔪", 1.5, 600, (e) => {
-                        let dmg = 50 * p.buffs.atk;
+                        let dmg = 35 * p.buffs.atk;
                         e.takeDamage(dmg, 41);
                         if (p.nhNightfallActive) p.heal(dmg * 0.6);
                     }, 25));
@@ -6602,7 +6602,7 @@ if (this.charIdx === 31) {
                     p.y = p.target.y + (Math.random()-0.5)*20;
                     floatTexts.push(new FloatText(p.x, p.y - 80, "暴風踢！", "red"));
                     
-                    let dmg = 250 * p.buffs.atk;
+                    let dmg = 190 * p.buffs.atk;
                     p.target.takeDamage(dmg, 41);
                     if (p.nhNightfallActive) p.heal(dmg * 0.6);
                     
@@ -6614,7 +6614,7 @@ if (this.charIdx === 31) {
                     for(let i=0; i<15; i++) particles.push(new Particle(p.target.x, p.target.y, "red", "normal", "💥", 1.5));
                 } else {
                     floatTexts.push(new FloatText(p.x, p.y - 80, "範圍外", "gray"));
-                    p.cd.s2 = 1000; // 補償冷卻
+                    p.cd.s2 = 100; // 補償冷卻
                 }
             } else {
                 // 遠程：巨大 🌪️ emoji
@@ -6622,13 +6622,13 @@ if (this.charIdx === 31) {
                 p.nhS2SpdBuffTimer = 5000; // 自身速度上升30% 持續5秒
                 
                 projectiles.push(new Projectile(p.x, p.y, aimAngle, 6, "gray", 0, p, "🌪️", 4.0, 1500, (e) => {
-                    let dmg = 300 * p.buffs.atk;
+                    let dmg = 200 * p.buffs.atk;
                     e.takeDamage(dmg, 41);
                     if (p.nhNightfallActive) p.heal(dmg * 0.6);
                     
                     // 繳械與緩速
                     e.applyStatus('disarmed', 1500);
-                    e.cd.atk = 1500; // 雙重保險確保無法攻擊
+                    e.cd.atk = 1000; // 雙重保險確保無法攻擊
                     e.applyStatus('slow', 5000);
                     e.buffs.slow = Math.min(e.buffs.slow, 0.8); // 緩速 20%
                     
@@ -7694,12 +7694,12 @@ if (p.charIdx === 31) {
                     
                     if (!hitTarget && Math.hypot(p.target.x - p.x, p.target.y - p.y) <= 60 + p.target.radius) {
                         hitTarget = true;
-                        let dmg = 400; // 真實傷害
+                        let dmg = 300; // 真實傷害
                         p.target.trueDamage(dmg)
                         if (p.target.hp <= 0) { p.target.hp = 1; p.target.takeDamage(9999, 41); }
                         if (p.nhNightfallActive) p.heal(dmg * 0.6);
                         
-                        p.target.applyStatus('stunned', 2000);
+                        p.target.applyStatus('stunned', 1000);
                         shakeAmount = 30;
                         for(let i=0; i<20; i++) particles.push(new Particle(p.target.x, p.target.y, "red", "normal", "🩸", 2.0));
                     }
