@@ -420,7 +420,7 @@ const CHAR_DATA = Object.freeze([
     { name: "深海",   hp: 2610, atk: 95,  speed: 3.1,  color: "#1E90FF", s1Cd: 7500,  s2Cd: 8000,  s3Cd: 30000, atkInt: 450  },
     { name: "模仿者", hp: 2300, atk: 200, speed: 3.8,  color: "#E6E6FA", s1Cd: 8000,  s2Cd: 12000, s3Cd: 30000, atkInt: 1000 },
     { name: "七星蓮堂", hp: 3000, atk: 105, speed: 3.3, color: "#3cb371", s1Cd: 5000, s2Cd: 6000,  s3Cd: 20000, atkInt: 700  },
-    { name: "溝比斯", hp: 2600, atk: 125, speed: 3.3,  color: "#32CD32", s1Cd: 8000,  s2Cd: 10000, s3Cd: 35000, atkInt: 1000 },
+    { name: "溝比斯", hp: 2600, atk: 125, speed: 3.0,  color: "#32CD32", s1Cd: 8000,  s2Cd: 11000, s3Cd: 45000, atkInt: 1000 },
     // page 7
     { name: "零盤",   hp: 3200, atk: 145, speed: 2.6,  color: "#556b2f", s1Cd: 6000,  s2Cd: 15000, s3Cd: 35000, atkInt: 800  },
     { name: "陀羅",   hp: 3500, atk: 60,  speed: 3.5,  color: "#a9a9a9", s1Cd: 6000,  s2Cd: 8000,  s3Cd: 20000, atkInt: 500  },
@@ -443,7 +443,7 @@ const CHAR_DATA = Object.freeze([
     { name: "怒斧",   hp: 3000, atk: 100, speed: 3.0,  color: "#470024", s1Cd: 6500,  s2Cd: 9500,  s3Cd: 33000, atkInt: 1100 },
     { name: "芒果菠蘿", hp: 2300, atk: 130, speed: 2.3, color: "#EB7344", s1Cd: 5000,  s2Cd: 6000,  s3Cd: 30000, atkInt: 550  },
     // page 10
-    { name: "菍",     hp: 2550, atk: 50,  speed: 3.5,  color: "#27D6F5", s1Cd: 5000,  s2Cd: 3000,  s3Cd: 30000, atkInt: 1000 },
+    { name: "菍",     hp: 2550, atk: 50,  speed: 3.3,  color: "#27D6F5", s1Cd: 5000,  s2Cd: 4000,  s3Cd: 30000, atkInt: 1000 },
     { name: "堅",     hp: 3600, atk: 50,  speed: 3.0,  color: "#6705F0", s1Cd: 10000, s2Cd: 13000, s3Cd: 45000, atkInt: 1500 }
 ]);
 
@@ -4622,7 +4622,7 @@ if (this.charIdx === 31) {
                 let localX = vX * Math.cos(-aimAngle) - vY * Math.sin(-aimAngle);
                 let localY = vX * Math.sin(-aimAngle) + vY * Math.cos(-aimAngle);
                 
-                if (localX >= 0 && localX <= 600 && Math.abs(localY) <= 10 + p.target.radius) {
+                if (localX >= 0 && localX <= 400 && Math.abs(localY) <= 10 + p.target.radius) {
                     let dmg = 100 * p.buffs.atk * (p.clovisPassiveDamageBuff ? 1.3 : 1.0);
                     p.target.takeDamage(dmg, 35);
                     shakeAmount = 3;
@@ -4742,8 +4742,8 @@ if (this.charIdx === 31) {
                     // 造成 160 傷害
                     if (!hasHit && dist(p, p.target) < 60 + p.target.radius) {
                         hasHit = true;
-                        p.target.takeDamage(220 * p.buffs.atk, 31);
-                        if (isFromUlt) p.heal(100); // 擊中額外回血 100
+                        p.target.takeDamage(170 * p.buffs.atk, 31);
+                        if (isFromUlt) p.heal(90); // 擊中額外回血 100
                     }
                 }, 16);
                 
@@ -6301,8 +6301,8 @@ if (this.charIdx === 31) {
     }
     
     if(p.charIdx === 54){
-        if(dist(p, p.target) < 50){
-            enemy.takeDamage(180)
+        if(dist(p, p.target) < 80){
+            enemy.takeDamage(100)
             p.nianReS2 = false
             if(p.nianCrit == true){
                            if(p.target.charIdx == 44){
@@ -6319,7 +6319,7 @@ if (this.charIdx === 31) {
         let startX = p.x, startY = p.y; p.x += Math.cos(aimAngle)*200; p.y += Math.sin(aimAngle)*200; 
         for(let i=0; i<5; i++) { particles.push(new Particle(startX + (p.x-startX)*i/5, startY + (p.y-startY)*i/5, "gray", "normal", "🟦")); } 
         if(dist(p.target, {x:(startX+p.x)/2, y:(startY+p.y)/2}) < 100);shakeAmount = 0;
-        setGameTimeout(() => { if(dist(p, enemy) < 50) {p.nianReS2 = false; enemy.takeDamage(180 * p.buffs.atk, 1);if(p.nianCrit == true){
+        setGameTimeout(() => { if(dist(p, enemy) < 80) {p.nianReS2 = false; enemy.takeDamage(100 * p.buffs.atk, 1);if(p.nianCrit == true){
                            if(p.target.charIdx == 44){
               
                            } else {
@@ -6327,7 +6327,7 @@ if (this.charIdx === 31) {
                            floatTexts.push(new FloatText(enemy.x, enemy.y - 80, 0 - p.target.maxHp * 0.02, "white"));
                         }
                             
-                           }}p.activeWarning = null;}, 0);p.heal(100);p.addShield(50);
+                           }}p.activeWarning = null;}, 0);p.heal(50);p.addShield(50);
         setGameTimeout(()=> {if(p.nianReS2 == false){p.nianReS2 = true}else{p.cd.s2 = 300; p.nianReS2 = false}}, 100)
         
     }
@@ -8859,6 +8859,16 @@ if (p.charIdx === 31) {
         if(restartBtn) {
             const handleRestart = (e) => {
                 if (e) e.preventDefault();
+                p1SelChar = {};
+                p2SelChar = {};
+                // FORCE the game mode screen to reappear when restarting
+                if (gameModeOverlay) {
+                    gameModeOverlay.style.display = "flex";
+                    setTimeout(() => {
+                        gameModeOverlay.style.opacity = "1";
+                        gameModeOverlay.style.visibility = "visible";
+                    }, 10);
+                }
                 
                 // Run your original backToMenu logic
                 backToMenu();
@@ -8870,15 +8880,13 @@ if (p.charIdx === 31) {
         const rechooseCharbtn = document.getElementById('rechooseChar-btn');
         if(rechooseCharbtn) {
             const handleRestart = (e) => {
-                if (e) e.preventDefault();
-                gameRunning = false; 
-                playAgain = false;
-                clearGameTimers();
-                document.getElementById('game-over').style.display = 'none'; 
-                document.getElementById('menu').style.display = 'flex';
-                renderMenu(1); 
-                renderMenu(2);
+                if (e) e.preventDefault()
+                p1SelChar = {};
+                p2SelChar = {};
+                // Run your original backToMenu logic
+                backToMenu();
             };
+
             rechooseCharbtn.onclick = handleRestart;
             rechooseCharbtn.addEventListener('touchstart', handleRestart);
         }
