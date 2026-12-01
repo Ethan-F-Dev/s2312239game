@@ -8880,13 +8880,15 @@ if (p.charIdx === 31) {
         const rechooseCharbtn = document.getElementById('rechooseChar-btn');
         if(rechooseCharbtn) {
             const handleRestart = (e) => {
-                if (e) e.preventDefault()
-                p1SelChar = {};
-                p2SelChar = {};
-                // Run your original backToMenu logic
-                backToMenu();
+                if (e) e.preventDefault();
+                gameRunning = false; 
+                playAgain = false;
+                clearGameTimers();
+                document.getElementById('game-over').style.display = 'none'; 
+                document.getElementById('menu').style.display = 'flex';
+                renderMenu(1); 
+                renderMenu(2);
             };
-
             rechooseCharbtn.onclick = handleRestart;
             rechooseCharbtn.addEventListener('touchstart', handleRestart);
         }
