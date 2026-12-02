@@ -412,7 +412,7 @@ const CHAR_DATA = Object.freeze([
     { name: "靜神",   hp: 2700, atk: 100, speed: 3.0,  color: "#8A2BE2", s1Cd: 7000,  s2Cd: 8000,  s3Cd: 45000, atkInt: 750  },
     { name: "玉杉",   hp: 3200, atk: 140, speed: 3.2,  color: "#228B22", s1Cd: 7000,  s2Cd: 14000, s3Cd: 35000, atkInt: 1000 },
     { name: "康絲特斯", hp: 2400, atk: 165, speed: 3.0, color: "#FF69B4", s1Cd: 7500, s2Cd: 12000, s3Cd: 35000, atkInt: 500  },
-    { name: "玟亢",   hp: 3450, atk: 190, speed: 3.0,  color: "#D4AF37", s1Cd: 5000,  s2Cd: 10000, s3Cd: 20000, atkInt: 1100 },
+    { name: "玟亢",   hp: 2750, atk: 190, speed: 3.0,  color: "#D4AF37", s1Cd: 5000,  s2Cd: 10000, s3Cd: 20000, atkInt: 1100 },
     { name: "翼峰",   hp: 2300, atk: 69,  speed: 3.6,  color: "#D3D3D3", s1Cd: 8000,  s2Cd: 16000, s3Cd: 27000, atkInt: 600  },
     // page 6
     { name: "鎖鏈",   hp: 3650, atk: 150, speed: 3.0,  color: "#808080", s1Cd: 3500,  s2Cd: 10000, s3Cd: 30000, atkInt: 1000 },
@@ -443,7 +443,7 @@ const CHAR_DATA = Object.freeze([
     { name: "怒斧",   hp: 3000, atk: 100, speed: 3.0,  color: "#470024", s1Cd: 6500,  s2Cd: 9500,  s3Cd: 33000, atkInt: 1100 },
     { name: "芒果菠蘿", hp: 2300, atk: 130, speed: 2.3, color: "#EB7344", s1Cd: 5000,  s2Cd: 6000,  s3Cd: 30000, atkInt: 550  },
     // page 10
-    { name: "菍",     hp: 2550, atk: 50,  speed: 3.3,  color: "#27D6F5", s1Cd: 5000,  s2Cd: 4000,  s3Cd: 30000, atkInt: 1000 },
+    { name: "菍",     hp: 2550, atk: 50,  speed: 3.3,  color: "#27D6F5", s1Cd: 5000,  s2Cd: 5000,  s3Cd: 30000, atkInt: 1000 },
     { name: "堅",     hp: 3600, atk: 50,  speed: 3.0,  color: "#6705F0", s1Cd: 10000, s2Cd: 13000, s3Cd: 45000, atkInt: 1500 }
 ]);
 
@@ -4852,7 +4852,7 @@ if (this.charIdx === 31) {
         if (p.charIdx === 28) {
             p.wenBasicAim = true
         if (p.wenAiming) {
-            let dmg = 250* 2;
+            let dmg = 200* 2;
             if (p.wenS1Buff) { dmg *= 1.4; p.wenS1Buff = false; }
             let isTrueDmg = p.wenS3Buff;
             if (p.wenS3Buff) { dmg *= 1.4; p.wenS3Buff = false; }
@@ -4897,7 +4897,7 @@ if (this.charIdx === 31) {
             p.wenS1Buff = false; 
             
             setGameTimeout(() => {
-                let dmg = 190;
+                let dmg = 120;
                 if (currentS1Buff) dmg *= 1.4;
                 let projSpeed = isStat ? 45 : 25; 
                 let proj = new Projectile(p.x, p.y, p.angle, projSpeed, "gold", dmg, p, "", 1.0, null, (e) => {
@@ -6049,7 +6049,7 @@ if (this.charIdx === 31) {
         let aimAngle = p.angle;
         if (p.wenAiming) {
             p.isCasting = true;
-            p.heal(300);
+            p.heal(100);
             let startX = p.x, startY = p.y;
             let tx = p.x + Math.cos(aimAngle)*250, ty = p.y + Math.sin(aimAngle)*250;
             let sInt = setGameInterval(() => { p.x += (tx - p.x)*0.2; p.y += (ty - p.y)*0.2; }, 16);
@@ -6059,8 +6059,8 @@ if (this.charIdx === 31) {
                 let localX = vX * Math.cos(-aimAngle) - vY * Math.sin(-aimAngle);
                 let localY = vX * Math.sin(-aimAngle) + vY * Math.cos(-aimAngle);
                 if (localX >= 0 && localX <= 250 && Math.abs(localY) <= 60) {
-                    enemy.takeDamage(200, 28);
-                    enemy.applyStatus('stunned', 2000);
+                    enemy.takeDamage(80, 28);
+                    enemy.applyStatus('stunned', 500);
                 }
             }, 150);
         } else {
@@ -7021,7 +7021,7 @@ if (p.charIdx === 31) {
          if (p.charIdx === 28) {
         if (p.wenAiming) {
             p.wenAiming = false;
-            p.buffs.slow = 0.9;
+            p.buffs.slow = 0.999;
             p.cd.s2 = 1000; // 返還90%冷卻
         } else {
             p.activeWarning = {type:'rect', l:800, h:5, color: 'gold'} 
@@ -8228,7 +8228,7 @@ if (p.charIdx === 31) {
                         enemy.applyStatus('slow', 2000);
                         enemy.buffs.slow = Math.min(enemy.buffs.slow, 0.6);
                     }
-                    p.addShield(500);
+                    p.addShield(300);
                     p.wenS3Buff = true;
                     shakeAmount = 30;
                     floatTexts.push(new FloatText(p.x, p.y-80, "範圍清場", "white"));
