@@ -9040,6 +9040,9 @@ function charAssetUrls(index) {
         ]),
         descriptionUrls: buildUrls([
             'Descriptions/Character' + index + '_description.txt'
+        ]),
+        fullImageUrls: buildUrls([
+            'Photos/Character' + index + '_full_image.jpg'
         ])
     };
 }
@@ -9137,7 +9140,7 @@ function openCharacterDetail(idx) {
         </table>
         <div class="detail-desc" id="detail-desc" data-idx="${idx}">${c.descriptionUrls.length ? '載入角色描述中…' : '❓ 尚未提供角色描述。'}</div>`;
 
-    attachFallbackImage(document.getElementById('detail-avatar'), c.avatarUrls, c.name);
+    attachFallbackImage(document.getElementById('detail-avatar'), c.fullImageUrls, c.name);
     showOnly('page-char-detail');
 
     if (c.descriptionUrls && c.descriptionUrls.length) {
