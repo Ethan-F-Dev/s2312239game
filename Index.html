@@ -9060,15 +9060,21 @@ CHAR_DATA.forEach((c, i) => {
         ...charAssetUrls(i)
     };
 });
+// --- Put caches here (top-level scope) ---
+const DESC_CACHE = new Map();        // idx -> description text
+const FULL_IMG_CACHE = new Map();    // idx -> winning image URL
 
-function attachFallbackImage(containerEl, urls, altText) {
+function attachFallbackImage(containerEl, urls, altText, lazy = true, onSuccess = null) {
     containerEl.innerHTML = '';
     if (!urls || urls.length === 0) { containerEl.textContent = '❓'; return; }
     const img = document.createElement('img');
     img.alt = altText || '';
-    img.loading = 'lazy';        // off-screen cards don't fire 404s
+    if (lazy) img.loading = 'lazy';
     img.decoding = 'async';
     let i = 0;
+    img.onload = () => {
+        if (onSuccess) onSuccess(urls[i]);
+    };
     img.onerror = () => {
         i++;
         if (i < urls.length) img.src = urls[i];
@@ -9079,25 +9085,27 @@ function attachFallbackImage(containerEl, urls, altText) {
 }
 
 async function fetchDescription(urls) {
-    // Never rejects. Always resolves to: description text, or null.
-    try {
-        if (!urls || typeof urls[Symbol.iterator] !== 'function') return null;
-        if (typeof fetch !== 'function') return null;
-        for (const url of urls) {
-            try {
-                const r = await fetch(url, { cache: 'no-cache' });
-                if (r && r.ok) {
-                    const t = await r.text();
-                    if (t && t.trim().length > 0) return t;
-                }
-            } catch (e) {
-                // swallow per-URL failures and try the next one
-            }
+    if (!urls?.length) return null;
+
+    const attempts = urls.map(async (url) => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4000); // 4s timeout cap
+        try {
+            const r = await fetch(url, { signal: controller.signal });
+            if (!r.ok) throw new Error(r.status);
+            const text = await r.text();
+            if (!text.trim()) throw new Error('Empty');
+            return text;
+        } finally {
+            clearTimeout(timer);
         }
-    } catch (outer) {
-        // swallow anything unexpected (non-iterable urls, etc.)
+    });
+
+    try {
+        return await Promise.any(attempts);
+    } catch {
+        return null; // All URLs failed
     }
-    return null;
 }
 
 function renderCharacters() {
@@ -9114,6 +9122,28 @@ function renderCharacters() {
             <div class="cname">${c.name}</div>
             <div class="cstat">HP ${c.stats.hp} · ATK ${c.stats.atk}</div>`;
         attachFallbackImage(card.querySelector('.avatar'), c.avatarUrls, c.name);
+
+        // --- Put prefetch here (right above or below card.onclick) ---
+        card.addEventListener('pointerenter', () => {
+            // 1. Prefetch description if not cached yet
+            if (!DESC_CACHE.has(idx) && c.descriptionUrls.length) {
+                fetchDescription(c.descriptionUrls).then(txt => {
+                    if (txt) DESC_CACHE.set(idx, txt);
+                });
+            }
+            // 2. Prefetch full image into browser cache
+            if (!FULL_IMG_CACHE.has(idx) && c.fullImageUrls.length) {
+                const preload = new Image();
+                let i = 0;
+                preload.onload = () => FULL_IMG_CACHE.set(idx, c.fullImageUrls[i]);
+                preload.onerror = () => {
+                    i++;
+                    if (i < c.fullImageUrls.length) preload.src = c.fullImageUrls[i];
+                };
+                preload.src = c.fullImageUrls[0];
+            }
+        }, { once: true });
+
         card.onclick = () => openCharacterDetail(idx);
         grid.appendChild(card);
     });
@@ -9125,6 +9155,9 @@ function openCharacterDetail(idx) {
 
     document.getElementById('detail-title').innerText = c.name;
     const wrap = document.getElementById('detail-content');
+
+    // Check if description is already cached
+    const cachedDesc = DESC_CACHE.get(idx);
 
     wrap.innerHTML = `
         <div class="detail-avatar" id="detail-avatar"></div>
@@ -9138,31 +9171,45 @@ function openCharacterDetail(idx) {
             <tr><td>終極技能冷卻 S3 CD</td><td>${(c.stats.s3Cd / 1000).toFixed(1)} s</td></tr>
             <tr><td>普攻間隔 ATK INTERVAL</td><td>${(c.stats.atkInt / 1000).toFixed(2)} s</td></tr>
         </table>
-        <div class="detail-desc" id="detail-desc" data-idx="${idx}">${c.descriptionUrls.length ? '載入角色描述中…' : '❓ 尚未提供角色描述。'}</div>`;
+        <div class="detail-desc" id="detail-desc" data-idx="${idx}">${
+            cachedDesc ? '' : (c.descriptionUrls.length ? '載入角色描述中…' : '❓ 尚未提供角色描述。')
+        }</div>`;
 
-    attachFallbackImage(document.getElementById('detail-avatar'), c.fullImageUrls, c.name);
+    // If cached, fill textContent safely right away (skip network completely)
+    if (cachedDesc) {
+        document.getElementById('detail-desc').textContent = cachedDesc;
+    }
+
+    // If we already know which full image URL won, put it first
+    const imgUrls = FULL_IMG_CACHE.has(idx)
+        ? [FULL_IMG_CACHE.get(idx)]
+        : c.fullImageUrls;
+
+    attachFallbackImage(
+        document.getElementById('detail-avatar'),
+        imgUrls,
+        c.name,
+        false, // false = not lazy (load immediately)
+        (wonUrl) => FULL_IMG_CACHE.set(idx, wonUrl) // save winning URL
+    );
+
     showOnly('page-char-detail');
 
-    if (c.descriptionUrls && c.descriptionUrls.length) {
-        fetchDescription(c.descriptionUrls)
-            .then(function(txt) {
-                const el = document.getElementById('detail-desc');
-                if (!el || el.dataset.idx !== String(idx)) return;
-                if (txt) {
-                    el.textContent = txt;
-                } else {
-                    const firstUrl = c.descriptionUrls[0] || '#';
-                    el.innerHTML = '無法自動載入描述。<a href="' + firstUrl +
-                        '" target="_blank" rel="noopener">點此開啟原始檔案</a>';
-                }
-            })
-            .catch(function() {
-                const el = document.getElementById('detail-desc');
-                if (!el || el.dataset.idx !== String(idx)) return;
-                const firstUrl = (c.descriptionUrls && c.descriptionUrls[0]) || '#';
+    // Only fetch if not cached yet
+    if (!cachedDesc && c.descriptionUrls && c.descriptionUrls.length) {
+        fetchDescription(c.descriptionUrls).then((txt) => {
+            if (txt) DESC_CACHE.set(idx, txt); // save to cache
+
+            const el = document.getElementById('detail-desc');
+            if (!el || el.dataset.idx !== String(idx)) return;
+            if (txt) {
+                el.textContent = txt;
+            } else {
+                const firstUrl = c.descriptionUrls[0] || '#';
                 el.innerHTML = '無法自動載入描述。<a href="' + firstUrl +
                     '" target="_blank" rel="noopener">點此開啟原始檔案</a>';
-            });
+            }
+        });
     }
 }
 
