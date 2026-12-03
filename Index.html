@@ -155,24 +155,279 @@
         .char-card .avatar img { width:100%; height:100%; object-fit:cover; }
         .char-card .cname { font-size:13px; font-weight:900; letter-spacing:1px; text-align:center; }
         .char-card .cstat { font-size:10px; color:#888; letter-spacing:0.5px; }
+        /* ============ CHARACTER DETAIL PAGE ============ */
+        #page-char-detail {
+            background:
+                radial-gradient(circle at 18% 25%, rgba(108, 92, 231, 0.22) 0%, transparent 48%),
+                radial-gradient(circle at 85% 80%, rgba(255, 215, 0, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 50% 0%, #171728 0%, #07070c 72%);
+            animation: detailPageIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
 
-        .detail-wrap { display:flex; flex-direction:column; gap:16px; align-items:center;
-            max-width:720px; margin:0 auto; }
-        .detail-avatar { width:calc(100% + 32px); margin:-16px -16px 0; height:auto; min-height:120px;
-            border:none; border-radius:0; box-shadow:none; background:transparent;
-            overflow:hidden; display:flex; align-items:center; justify-content:center;
-            font-size:80px; color:#444; }
-        .detail-avatar img { width:100%; height:auto; display:block; }
-        .detail-name { font-size:24px; font-weight:900; letter-spacing:3px; color:#ffd700; }
-        .stat-table { width:100%; border-collapse:collapse; }
-        .stat-table td { padding:8px 10px; border-bottom:1px solid #26263a; font-size:14px; }
-        .stat-table td:first-child { color:#9a9ab0; width:42%; }
-        .stat-table td:last-child { font-weight:800; color:#ffd700; text-align:right; }
-        .detail-desc { width:100%; white-space:pre-wrap; line-height:1.7; font-size:14px;
-            color:#cfcfe0; background: rgba(255,255,255,0.03); border:1px solid #26263a;
-            border-radius:10px; padding:14px; box-sizing:border-box; }
-        .detail-desc a { color:#8c7ae6; }
+        #page-char-detail.is-leaving {
+            animation: detailPageOut 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+            pointer-events: none;
+        }
 
+        #page-char-detail .page-header {
+            background: rgba(12, 12, 22, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(140, 122, 230, 0.22);
+        }
+
+        #page-char-detail .page-body {
+            padding: 24px 28px 36px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(140, 122, 230, 0.4) transparent;
+        }
+
+        .detail-wrap {
+            max-width: 1080px;
+            width: 100%;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: minmax(220px, 38%) 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        /* ---- Left Column: Character Portrait ---- */
+        .detail-left {
+            position: sticky;
+            top: 0;
+            opacity: 0;
+            animation: slideInLeft 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+        }
+
+        .detail-avatar-frame {
+            position: relative;
+            border-radius: 18px;
+            padding: 3px;
+            background: linear-gradient(145deg, rgba(255, 215, 0, 0.55), rgba(108, 92, 231, 0.45), rgba(255, 255, 255, 0.08));
+            box-shadow:
+                0 18px 42px rgba(0, 0, 0, 0.65),
+                0 0 32px rgba(108, 92, 231, 0.22);
+        }
+
+        .detail-avatar {
+            width: 100%;
+            min-height: 280px;
+            border-radius: 15px;
+            background: radial-gradient(circle at 50% 35%, #22223a 0%, #0d0d16 80%);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 72px;
+            color: #444;
+            position: relative;
+        }
+
+        .detail-avatar::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 68%, rgba(8, 8, 15, 0.65) 100%);
+            pointer-events: none;
+        }
+
+        .detail-avatar img {
+            width: 100%;
+            height: auto;
+            max-height: 72vh;
+            object-fit: contain;
+            display: block;
+            animation: imgReveal 0.45s ease forwards;
+        }
+
+        /* ---- Right Column: Header, Stats & Description ---- */
+        .detail-right {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            min-width: 0;
+        }
+
+        .detail-header-block {
+            opacity: 0;
+            animation: fadeUpIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+        }
+
+        .detail-kicker {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            color: #8c7ae6;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .detail-name {
+            font-size: clamp(24px, 3.2vw, 34px);
+            font-weight: 900;
+            letter-spacing: 4px;
+            background: linear-gradient(90deg, #fff5c0 0%, #ffd700 45%, #ff9f1a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 14px rgba(255, 215, 0, 0.28));
+            line-height: 1.25;
+        }
+
+        .detail-divider {
+            height: 2px;
+            width: 72px;
+            margin-top: 10px;
+            border-radius: 2px;
+            background: linear-gradient(90deg, #ffd700, #8c7ae6, transparent);
+        }
+
+        /* ---- Stats Grid ---- */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+            gap: 10px;
+            opacity: 0;
+            animation: fadeUpIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(140, 122, 230, 0.22);
+            border-radius: 12px;
+            padding: 11px 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            backdrop-filter: blur(8px);
+            transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 215, 0, 0.5);
+            background: rgba(140, 122, 230, 0.09);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #9a9ab8;
+            letter-spacing: 0.8px;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 900;
+            color: #ffd700;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value small {
+            font-size: 12px;
+            font-weight: 600;
+            color: #c8b6ff;
+            margin-left: 2px;
+        }
+
+        /* ---- Description Panel ---- */
+        .detail-desc-card {
+            background: rgba(18, 18, 30, 0.72);
+            border: 1px solid rgba(140, 122, 230, 0.26);
+            border-radius: 16px;
+            padding: 18px 20px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            animation: fadeUpIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
+        }
+
+        .detail-desc-title {
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            color: #a899f5;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detail-desc-title::before {
+            content: '';
+            width: 4px;
+            height: 14px;
+            border-radius: 2px;
+            background: linear-gradient(180deg, #ffd700, #8c7ae6);
+        }
+
+        .detail-desc {
+            width: 100%;
+            white-space: pre-wrap;
+            line-height: 1.85;
+            font-size: 14.5px;
+            color: #dcdceb;
+            box-sizing: border-box;
+            word-break: break-word;
+            transition: opacity 0.25s ease;
+        }
+
+        .detail-desc.is-loading {
+            color: #8c8ca8;
+            animation: loadingPulse 1.4s ease-in-out infinite;
+        }
+
+        .detail-desc a {
+            color: #a29bfe;
+            text-decoration: underline;
+        }
+
+        /* ---- Responsive: Keep Left/Right even on Compact Screens ---- */
+        @media (max-width: 680px) {
+            #page-char-detail .page-body { padding: 14px; }
+            .detail-wrap {
+                grid-template-columns: minmax(125px, 36%) 1fr;
+                gap: 14px;
+            }
+            .detail-avatar { min-height: 180px; }
+            .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+            .stat-card { padding: 8px 10px; }
+            .stat-value { font-size: 15px; }
+            .detail-desc-card { padding: 14px; }
+            .detail-desc { font-size: 13px; line-height: 1.7; }
+        }
+
+        /* ---- Keyframes ---- */
+        @keyframes detailPageIn {
+            from { opacity: 0; transform: scale(0.985); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes detailPageOut {
+            from { opacity: 1; transform: scale(1); }
+            to   { opacity: 0; transform: scale(0.985); }
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-20px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes fadeUpIn {
+            from { opacity: 0; transform: translateY(14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes imgReveal {
+            from { opacity: 0; filter: brightness(0.7); }
+            to   { opacity: 1; filter: brightness(1); }
+        }
+
+        @keyframes loadingPulse {
+            0%, 100% { opacity: 0.45; }
+            50%      { opacity: 1; }
+        }
         /* ============ ORIGINAL GAME UI ============ */
         #ui-layer { position:absolute; inset:0; pointer-events:none; z-index:10; }
         .achievement-overlay {position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; pointer-events:none; z-index:100; overflow:hidden; }
@@ -9153,34 +9408,72 @@ function openCharacterDetail(idx) {
     const c = CHARACTER_DEX[idx];
     if (!c) return;
 
+    const page = document.getElementById('page-char-detail');
+    page.classList.remove('is-leaving');
+
     document.getElementById('detail-title').innerText = c.name;
     const wrap = document.getElementById('detail-content');
 
-    // Check if description is already cached
     const cachedDesc = DESC_CACHE.get(idx);
+    const isLoadingDesc = !cachedDesc && c.descriptionUrls && c.descriptionUrls.length > 0;
 
     wrap.innerHTML = `
-        <div class="detail-avatar" id="detail-avatar"></div>
-        <div class="detail-name">${c.name}</div>
-        <table class="stat-table">
-            <tr><td>生命值 HP</td><td>${c.stats.hp}</td></tr>
-            <tr><td>攻擊力 ATK</td><td>${c.stats.atk}</td></tr>
-            <tr><td>移動速度 SPEED</td><td>${c.stats.speed}</td></tr>
-            <tr><td>技能一冷卻 S1 CD</td><td>${(c.stats.s1Cd / 1000).toFixed(1)} s</td></tr>
-            <tr><td>技能二冷卻 S2 CD</td><td>${(c.stats.s2Cd / 1000).toFixed(1)} s</td></tr>
-            <tr><td>終極技能冷卻 S3 CD</td><td>${(c.stats.s3Cd / 1000).toFixed(1)} s</td></tr>
-            <tr><td>普攻間隔 ATK INTERVAL</td><td>${(c.stats.atkInt / 1000).toFixed(2)} s</td></tr>
-        </table>
-        <div class="detail-desc" id="detail-desc" data-idx="${idx}">${
-            cachedDesc ? '' : (c.descriptionUrls.length ? '載入角色描述中…' : '❓ 尚未提供角色描述。')
-        }</div>`;
+        <div class="detail-left">
+            <div class="detail-avatar-frame">
+                <div class="detail-avatar" id="detail-avatar"></div>
+            </div>
+        </div>
+        <div class="detail-right">
+            <div class="detail-header-block">
+                <div class="detail-kicker">CHARACTER DOSSIER</div>
+                <div class="detail-name">${c.name}</div>
+                <div class="detail-divider"></div>
+            </div>
 
-    // If cached, fill textContent safely right away (skip network completely)
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <span class="stat-label">生命值 HP</span>
+                    <span class="stat-value">${c.stats.hp}</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">攻擊力 ATK</span>
+                    <span class="stat-value">${c.stats.atk}</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">移動速度 SPD</span>
+                    <span class="stat-value">${c.stats.speed}</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">技能一 S1 CD</span>
+                    <span class="stat-value">${(c.stats.s1Cd / 1000).toFixed(1)}<small>s</small></span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">技能二 S2 CD</span>
+                    <span class="stat-value">${(c.stats.s2Cd / 1000).toFixed(1)}<small>s</small></span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">終極技能 S3 CD</span>
+                    <span class="stat-value">${(c.stats.s3Cd / 1000).toFixed(1)}<small>s</small></span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">普攻間隔 INT</span>
+                    <span class="stat-value">${(c.stats.atkInt / 1000).toFixed(2)}<small>s</small></span>
+                </div>
+            </div>
+
+            <div class="detail-desc-card">
+                <div class="detail-desc-title">角色介紹與技能說明</div>
+                <div class="detail-desc ${isLoadingDesc ? 'is-loading' : ''}" id="detail-desc" data-idx="${idx}">${
+                    cachedDesc ? '' : (isLoadingDesc ? '載入角色描述中…' : '❓ 尚未提供角色描述。')
+                }</div>
+            </div>
+        </div>
+    `;
+
     if (cachedDesc) {
         document.getElementById('detail-desc').textContent = cachedDesc;
     }
 
-    // If we already know which full image URL won, put it first
     const imgUrls = FULL_IMG_CACHE.has(idx)
         ? [FULL_IMG_CACHE.get(idx)]
         : c.fullImageUrls;
@@ -9189,21 +9482,28 @@ function openCharacterDetail(idx) {
         document.getElementById('detail-avatar'),
         imgUrls,
         c.name,
-        false, // false = not lazy (load immediately)
-        (wonUrl) => FULL_IMG_CACHE.set(idx, wonUrl) // save winning URL
+        false,
+        (wonUrl) => FULL_IMG_CACHE.set(idx, wonUrl)
     );
+
+    // Reset scroll to top before fading in
+    const body = page.querySelector('.page-body');
+    if (body) body.scrollTop = 0;
 
     showOnly('page-char-detail');
 
-    // Only fetch if not cached yet
-    if (!cachedDesc && c.descriptionUrls && c.descriptionUrls.length) {
+    if (isLoadingDesc) {
         fetchDescription(c.descriptionUrls).then((txt) => {
-            if (txt) DESC_CACHE.set(idx, txt); // save to cache
+            if (txt) DESC_CACHE.set(idx, txt);
 
             const el = document.getElementById('detail-desc');
             if (!el || el.dataset.idx !== String(idx)) return;
+            el.classList.remove('is-loading');
+
             if (txt) {
+                el.style.opacity = '0';
                 el.textContent = txt;
+                requestAnimationFrame(() => { el.style.opacity = '1'; });
             } else {
                 const firstUrl = c.descriptionUrls[0] || '#';
                 el.innerHTML = '無法自動載入描述。<a href="' + firstUrl +
@@ -9211,6 +9511,18 @@ function openCharacterDetail(idx) {
             }
         });
     }
+}
+
+// Call this from the character detail page's Back button to trigger fade-out
+function closeCharacterDetail(targetPageId = 'page-dex') {
+    const page = document.getElementById('page-char-detail');
+    if (!page || page.classList.contains('is-leaving')) return;
+
+    page.classList.add('is-leaving');
+    page.addEventListener('animationend', () => {
+        page.classList.remove('is-leaving');
+        showOnly(targetPageId);
+    }, { once: true });
 }
 
 // ---------- Bind navigation ----------
