@@ -3860,8 +3860,6 @@ if (this.charIdx === 31) {
             if(this.charIdx === 20){
               if(dmg < 160){
               if(this.holdBall == true){
-            
-                return { hpDmg: 0, shieldDmg: 0 };
               } else {
                 this.holdBall = false;
               }
@@ -4024,6 +4022,7 @@ if (this.charIdx === 31) {
             let reduction = 1.0;
             if (attackerCharIdx !== 4) { 
                 if(this.yProtection >= 1){
+                if (this.holdBall == true) reduction *= 0.5;
                 if (this.charIdx === 44 && this.ySuper == true) reduction *= 0.2*(1/(this.yCombo/2));
                 if (this.charIdx === 44 && this.ySuper == false) reduction *= 0.2;}
                 if (this.charIdx === 6 && this.commanderMode) reduction *= 0.8;
