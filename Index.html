@@ -3314,7 +3314,7 @@ if (this.charIdx === 31) {
                     
                     if (this.truthTick >= 250) {
                         this.truthTick = 0;
-                        if (dist(this, this.target) <= 300) {
+                        if (dist(this, this.target) <= 150) {
                             this.target.takeDamage(10, 25);
                             this.addJsStack();
                         }
@@ -3322,9 +3322,9 @@ if (this.charIdx === 31) {
                     
                     if (this.truthStunTick >= 2000) {
                         this.truthStunTick = 0;
-                        this.activeWarning = { type: 'circle', r: 300, color: 'rgba(128,0,128,0.5)', x: this.x, y: this.y };
+                        this.activeWarning = { type: 'circle', r: 200, color: 'rgba(128,0,128,0.5)', x: this.x, y: this.y };
                         setGameTimeout(() => this.activeWarning = null, 150);
-                        if (dist(this, this.target) <= 300) {
+                        if (dist(this, this.target) <= 200) {
                             this.target.applyStatus('stunned', 1000);
                         }
                     }
@@ -5198,7 +5198,7 @@ if (this.charIdx === 31) {
         p.cd.atk = CHAR_DATA[p.charIdx].atkInt; if (p.charIdx === 5 && p.isJimingUlt) p.cd.atk = 480;
         if (p.charIdx === 6 && p.commanderMode) p.cd.atk = 800; 
         const enemy = p.target;
-        if(p.charIdx === 25) { projectiles.push(new Projectile(p.x, p.y, p.angle, 15, "purple", 100 * p.buffs.atk, p, "🧠", 1.0, 500, (e) => { p.addJsStack(); })); return; }
+        if(p.charIdx === 25) { projectiles.push(new Projectile(p.x, p.y, p.angle, 15, "purple", 80 * p.buffs.atk, p, "🧠", 1.0, 500, (e) => { p.addJsStack(); })); return; }
         else if(p.charIdx === 26) {
             p.angle = Math.atan2(enemy.y - p.y, enemy.x - p.x); // 修復：普攻施放瞬間，強制將攻擊角度鎖定為敵人當前位置
             let r = p.yushanEnhanced ? 260 : 200; 
@@ -6376,14 +6376,14 @@ if (this.charIdx === 31) {
         }
 
         if (p.charIdx === 25) { // Jingshan S1
-            projectiles.push(new Projectile(p.x, p.y, p.angle, 12, "blue", 150 * p.buffs.atk, p, "📘", 2.0, 600, (e) => {
+            projectiles.push(new Projectile(p.x, p.y, p.angle, 12, "blue", 110 * p.buffs.atk, p, "📘", 2.0, 600, (e) => {
                 p.addJsStack();
                 e.applyStatus('stunned', 500);
                 setGameTimeout(() => {
                     if (e.hp > 0) {
                         floatTexts.push(new FloatText(e.x, e.y, "📖", "white", 40));
                         e.takeDamage(120 * p.buffs.atk, 25);
-                        e.applyStatus('stunned', 1000);
+                        e.applyStatus('stunned', 500);
                         p.addJsStack();
                         for(let i=0; i<10; i++) particles.push(new Particle(e.x, e.y, "blue", "normal", "📖", 1.0));
                     }
@@ -7385,7 +7385,7 @@ if (p.charIdx === 31) {
                 p.isCasting = true;
                 let d = 0
                 let df = setGameInterval(()=> {d++; p.x += dx; p.y += dy},20);
-                let de = setGameInterval(()=> {if(d == 10){clearInterval(df);p.target.applyStatus("divineMark", 0);p.isCasting = false;p.target.takeDamage(250 * p.divineAtk);p.divineEnh += 3;p.target.applyStatus("stunned", 1000);p.divineS2 = 1; clearInterval(de);}},20)
+                let de = setGameInterval(()=> {if(d == 10){clearInterval(df);p.target.applyStatus("divineMark", 0);p.isCasting = false;p.target.takeDamage(200 * p.divineAtk);p.divineEnh += 3;p.target.applyStatus("stunned", 1000);p.divineS2 = 1; clearInterval(de);}},20)
             }
         }
         if(p.charIdx === 22) {
