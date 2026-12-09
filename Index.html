@@ -3322,9 +3322,9 @@ if (this.charIdx === 31) {
                     
                     if (this.truthStunTick >= 2000) {
                         this.truthStunTick = 0;
-                        this.activeWarning = { type: 'circle', r: 200, color: 'rgba(128,0,128,0.5)', x: this.x, y: this.y };
+                        this.activeWarning = { type: 'circle', r: 260, color: 'rgba(128,0,128,0.5)', x: this.x, y: this.y };
                         setGameTimeout(() => this.activeWarning = null, 150);
-                        if (dist(this, this.target) <= 200) {
+                        if (dist(this, this.target) <= 260) {
                             this.target.applyStatus('stunned', 1000);
                         }
                     }
@@ -6376,9 +6376,9 @@ if (this.charIdx === 31) {
         }
 
         if (p.charIdx === 25) { // Jingshan S1
-            projectiles.push(new Projectile(p.x, p.y, p.angle, 12, "blue", 110 * p.buffs.atk, p, "📘", 2.0, 600, (e) => {
+            projectiles.push(new Projectile(p.x, p.y, p.angle, 12, "blue", 120 * p.buffs.atk, p, "📘", 2.0, 600, (e) => {
                 p.addJsStack();
-                e.applyStatus('stunned', 500);
+                e.applyStatus('stunned', 1000);
                 setGameTimeout(() => {
                     if (e.hp > 0) {
                         floatTexts.push(new FloatText(e.x, e.y, "📖", "white", 40));
