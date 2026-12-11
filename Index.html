@@ -1705,7 +1705,7 @@ function selectChar(pIdx, charIdx) {
             this.shine = false;
             this.divineEnh = 0;
             this.divineS3 = 1;
-            this.showedGodbanner = false;
+            this.notShowedGodbanner = true;
             // Somber (22)
             this.slashStart = false;
             this.endSlash = 1;
@@ -3195,8 +3195,9 @@ if (this.charIdx === 31) {
                 }
             }
         if(this.charIdx === 21){
-          if(this.divineEnh >= 9 && this.showedGodBanner == false){
+          if(this.divineEnh >= 9 && this.notShowedGodBanner){
             showAchievement("我已成神", "239, 191,0", "#EFBF04")
+            this.notShowedGodBanner = false;
             }
             this.applyStatus("divineShow", 9999);
         }
