@@ -8643,9 +8643,10 @@ if (p.charIdx === 31) {
                 let dx = (tx - p.x) / 10; 
                 let dy = (ty - p.y) / 10;
                 p.isCasting = true;
+                let df;
                 setGameTimeout(()=>{
                 let e = 0
-                let df = setGameInterval(()=> {e++; p.x += dx; p.y += dy},10);
+                df = setGameInterval(()=> {e++; p.x += dx; p.y += dy},10);
                 let de = setGameInterval(()=> {if(e >= 10){clearInterval(df);p.target.applyStatus("divineMark", 0);p.isCasting = false;if(dist(p, p.target) < 200){p.target.takeDamage(150 * p.divineAtk);};clearInterval(de);p.divineS3 = 2;}},20)}, 500)
                 let c = 0;
                 let sf = setGameInterval(()=> {if(p.divineS3 == 2){c++;p.activeWarning = { type:'circle', r:200, x: tx, y: ty, color: 'rgba(255,255,0,0.6)' };if(dist({x: tx, y: ty}, enemy) < 200){ enemy.takeDamage(20 * p.divineAtk , 1); shakeAmount=5;} }}, 150)
