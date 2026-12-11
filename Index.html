@@ -3690,6 +3690,7 @@ if (this.charIdx === 31) {
                     else if(this.charIdx === 23 && (this.uniS1 == true)) { } 
                     else if(this.charIdx === 23 && (this.uniAim == true)) { } 
                     else if (this.charIdx === 6 && (this.isCasting || this.commMoveLock)) { }
+                    else if(this.divineEnh >= 30){showAchievement("我已成神", "239, 191,0", "#EFBF04")}
                     else { 
                         // 修復：將 this.charIdx === 26 (玉山) 從手動瞄準名單中移除，讓他平時就能自動面向敵人
                         if((this.target.charIdx === 49 && this.target.riseTrans == true) || this.charIdx === 6 || (this.charIdx === 44 && this.yAim == true) || this.charIdx === 10 || (this.charIdx === 18 && this.autoaim == false) || (this.charIdx === 19 &&  this.leoUlt == true) || (this.charIdx === 21 && this.divineDash == true) || this.charIdx === 23 || this.charIdx === 27 || (this.charIdx === 28 && !this.wenBasicAim)) {
