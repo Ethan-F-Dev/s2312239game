@@ -5,25 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>巔峰對決 - 新真傷更新</title>
 
-    <!-- RAPIER UMD -->
-    <script src="https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/rapier3d-compat.js"></script>
-    <script>
-      (function () {
-        if (!window.RAPIER) {
-          console.warn('[RAPIER] UMD not loaded; game will continue without physics.');
-          window.dispatchEvent(new Event('rapier-ready'));
-          return;
-        }
-        RAPIER.init().then(function () {
-          console.log('[RAPIER] ready');
-          window.dispatchEvent(new Event('rapier-ready'));
-        }).catch(function (e) {
-          console.warn('[RAPIER] init failed (non-fatal):', e);
-          window.dispatchEvent(new Event('rapier-ready'));
-        });
-      })();
-    </script>
-
     <!-- 錯誤橫幅 -->
     <script>
       window.addEventListener('error', function (e) {
