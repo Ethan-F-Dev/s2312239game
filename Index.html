@@ -5,27 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>巔峰對決 - 新真傷更新</title>
 
-    <!-- RAPIER: UMD build, NOT a module import. Works inside Apps Script IFRAME sandbox. -->
-    <script src="https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/rapier3d-compat.js"></script>
-    <script>
-      (function () {
-        if (!window.RAPIER) {
-          console.warn('[RAPIER] UMD not loaded; game will continue without physics.');
-          window.dispatchEvent(new Event('rapier-ready'));
-          return;
-        }
-        // RAPIER.compat's init() may reject under Apps Script's CSP (WASM).
-        // That's fine — the game logic doesn't actually call RAPIER, so swallow it.
-        RAPIER.init().then(function () {
-          console.log('[RAPIER] ready');
-          window.dispatchEvent(new Event('rapier-ready'));
-        }).catch(function (e) {
-          console.warn('[RAPIER] init failed (non-fatal):', e);
-          window.dispatchEvent(new Event('rapier-ready'));
-        });
-      })();
-    </script>
-
     <!-- Visible error banner: any uncaught JS error appears on screen. -->
     <script>
       window.addEventListener('error', function (e) {
@@ -621,6 +600,7 @@ const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
 // --- Globals ---
+let gameMode;
 let playAgain = false;
 let width, height, gameRunning = false;
 let p1CharIdx = 0, p2CharIdx = 0;
@@ -9268,9 +9248,6 @@ function renderAchievements() {
         list.appendChild(row);
     });
 }
-
-/* ---------- Character dex ---------- */
-/* ---------- Character dex ---------- */
 
 // GitHub DB repo candidates (the DB may live under either owner)
 const DATABASE_REPOS = [
