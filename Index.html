@@ -5,27 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>巔峰對決 - 新真傷更新</title>
 
-    <!-- RAPIER: UMD build, NOT a module import. Works inside Apps Script IFRAME sandbox. -->
-    <script src="https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/rapier3d-compat.js"></script>
-    <script>
-      (function () {
-        if (!window.RAPIER) {
-          console.warn('[RAPIER] UMD not loaded; game will continue without physics.');
-          window.dispatchEvent(new Event('rapier-ready'));
-          return;
-        }
-        // RAPIER.compat's init() may reject under Apps Script's CSP (WASM).
-        // That's fine — the game logic doesn't actually call RAPIER, so swallow it.
-        RAPIER.init().then(function () {
-          console.log('[RAPIER] ready');
-          window.dispatchEvent(new Event('rapier-ready'));
-        }).catch(function (e) {
-          console.warn('[RAPIER] init failed (non-fatal):', e);
-          window.dispatchEvent(new Event('rapier-ready'));
-        });
-      })();
-    </script>
-
     <!-- Visible error banner: any uncaught JS error appears on screen. -->
     <script>
       window.addEventListener('error', function (e) {
@@ -516,7 +495,7 @@
     <div class="home-subtitle">PEAK SHOWDOWN</div>
     <div class="home-buttons">
         <button class="para-btn" id="btn-home-1v1"><span>1V1 模式</span></button>
-        <button class="para-btn" id="btn-home-star"><span>星際錦標賽</span></button>
+        <button class="para-btn" id="btn-home-star"><span>挑戰模式</span></button>
         <button class="para-btn" id="btn-home-ach"><span>成就殿堂</span></button>
         <button class="para-btn" id="btn-home-chars"><span>角色</span></button>
     </div>
@@ -531,9 +510,9 @@
 </div>
 
 <!-- ==================== STAR TOURNAMENT ==================== -->
-<div class="page" id="page-star">
+<div class="page" id="page-bot">
     <div class="page-header">
-        <div class="page-title">星際錦標賽</div>
+        <div class="page-title">挑戰模式</div>
         <button class="back-btn" id="btn-star-home">◀ 返回主頁</button>
     </div>
     <div class="page-body">
@@ -621,6 +600,7 @@ const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
 // --- Globals ---
+let gameMode;
 let playAgain = false;
 let width, height, gameRunning = false;
 let p1CharIdx = 0, p2CharIdx = 0;
@@ -9220,7 +9200,7 @@ function backToMenu() {
    ================================================================== */
 
 const PAGE_IDS = [
-    'home-page', 'menu', 'page-star', 'page-ach', 'page-chars',
+    'home-page', 'menu', 'page-bot', 'page-ach', 'page-chars',
     'page-char-detail', 'game-over'
 ];
 function showOnly(id) {
@@ -9268,9 +9248,6 @@ function renderAchievements() {
         list.appendChild(row);
     });
 }
-
-/* ---------- Character dex ---------- */
-/* ---------- Character dex ---------- */
 
 // GitHub DB repo candidates (the DB may live under either owner)
 const DATABASE_REPOS = [
@@ -9534,8 +9511,8 @@ function closeCharacterDetail(targetPageId = 'page-dex') {
 function initUI() {
     const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
 
-    on('btn-home-1v1',   () => { renderMenu(1); renderMenu(2); showOnly('menu'); });
-    on('btn-home-star',  () => showOnly('page-star'));
+    on('btn-home-1v1',   () => { gameMode = "1v1"; renderMenu(1); renderMenu(2); showOnly('menu'); });
+    on('btn-home-bot',  () => { gameMode = "bot"; showOnly('page-bot');});
     on('btn-home-ach',   () => { renderAchievements(); showOnly('page-ach'); });
     on('btn-home-chars', () => { renderCharacters(); showOnly('page-chars'); });
 
