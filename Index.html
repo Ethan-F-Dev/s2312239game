@@ -3146,7 +3146,7 @@ if (this.charIdx === 31) {
                     if (z.timer <= 0 && z.type === 's3') {
                         for(let i=0; i<20; i++) {
                         let ang = (Math.PI*2 * i) / 20;
-                         particles.push(new Particle(z.x, z.y, "pink", "normal", "🌺", 1.0, 2, this.angle)); }
+                         particles.push(new Particle(z.x, z.y, "pink", "normal", "🌺", 5.0, 2, this.angle)); }
                         if (dist(this.target, z) < currentR) {
                             let act = this.target.takeDamage(300, 26);
                             if (this.yushanEnhanced) this.heal((act.hpDmg + act.shieldDmg) * 0.2);
